@@ -1,0 +1,14 @@
+services:
+  app:
+    build: .
+    working_dir: /app
+    command: ["php", "-S", "0.0.0.0:8080", "-t", "public"]
+    ports:
+      - "127.0.0.1:${SGTU_PORT:-8080}:8080"
+    environment:
+      SGTU_DB_PATH: /datos/sgtu.sqlite
+    volumes:
+      - .:/app
+      - datos:/datos
+volumes:
+  datos:
