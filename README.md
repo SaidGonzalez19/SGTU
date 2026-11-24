@@ -14,15 +14,6 @@ docker compose exec app composer test
 
 Abrir http://localhost:8080. Si el puerto está ocupado, definir SGTU_PORT antes de iniciar. La primera preparación requiere conexión para descargar las imágenes y dependencias. El contenedor incluye PHP 8.4, PDO SQLite y Composer. Se versiona composer.lock para instalar las mismas dependencias. Para detener el entorno, ejecutar `docker compose down`. El volumen datos conserva el directorio /datos al recrear el contenedor. La ruta prevista para la aplicación es /datos/sgtu.sqlite. Las pruebas deben usar bases independientes.
 
-Si Docker en macOS informa un error de permisos de Buildx al construir desde una ruta con acentos, ejecutar desde la raíz:
-
-```sh
-docker build -t sgtu-app - < Dockerfile
-docker compose up -d --no-build
-docker compose exec app composer install
-docker compose exec app composer test
-```
-
 ## Estructura y acuerdos de implementación propuestos
 
 | Directorio | Responsabilidad |
@@ -33,34 +24,39 @@ docker compose exec app composer test
 | src/Infraestructura/ | Acceso a SQLite, transacciones y recuperación |
 | tests/ | Pruebas unitarias del dominio y de integración con almacenamiento |
 
-El código PHP y sus pruebas siguen PSR-12. Usaremos nombres del dominio en español. Los nombres de operación siguientes son un acuerdo inicial para revisión del equipo.
+El código PHP y sus pruebas siguen PSR-12. Usaremos nombres del dominio en español.
 
-| Operación | Entrada | Resultado esperado |
-|---|---|---|
-| registrarTurno | Ninguna | Turno en espera con ID y secuencia únicos, fecha y hora y ventanilla libre de asignación |
-| consultarFila | Ninguna | Pendientes en secuencia ascendente, con ID y fecha/hora |
-| consultarVentanillas | Ninguna | V01, V02 y V03 con su turno actual o libres |
-| asignarSiguienteTurno | ID de ventanilla | Asigna el pendiente de menor secuencia e inicia su atención. Rechaza ventanilla inválida, ocupada o fila vacía |
-| finalizarAtencion | ID de ventanilla | Marca como atendido el turno actual y libera la ventanilla. Rechaza ventanilla inválida o libre |
-| cancelarTurno | ID de turno | Tras confirmación explícita en la interfaz, cancela únicamente un pendiente. Rechaza ID inválido, inexistente o estado incompatible |
-| consultarHistorial | Ninguna | Todos los turnos con ID, fecha/hora, estado y ventanilla cuando exista |
+### Contratos de operaciones propuestos
 
-La aplicación procesa una operación a la vez. El dominio valida los cambios incluso si se invocan directamente. Ante un rechazo, se conserva el estado previo. La interfaz confirma el éxito después de guardar y explica los errores con el identificador cuando corresponda. Si los datos guardados son ilegibles o inválidos al iniciar, se informa el problema y se preserva el almacenamiento existente.
+La interfaz invoca estas operaciones de la capa de aplicación. En la tabla, un turno contiene `id`, `secuencia`, `fechaHoraRegistro`, `estado` y `ventanillaAsignada`. Este último campo vale `null` si el turno nunca se asignó. Los estados son En espera, En atención, Atendido y Cancelado.
+
+| Operación | Entrada | Salida si tiene éxito | Rechazo o condición | ERS | Backend y PHPUnit |
+|---|---|---|---|---|---|
+| `registrarTurno()` | Ninguna | Turno nuevo en espera, con ID y secuencia únicos, fecha/hora de registro y ventanilla sin asignar. | Se confirma después de guardar. | RF-02 | Fabio |
+| `consultarFila()` | Ninguna | Lista de turnos en espera ordenados por secuencia ascendente. | Devuelve una lista vacía si no hay pendientes. | RF-03 | Fabio |
+| `consultarVentanillas()` | Ninguna | Lista de V01, V02 y V03 con `id` y `turnoActual`. Una ventanilla libre tiene `turnoActual` igual a `null`. | La ocupación se obtiene de los turnos en atención. | RF-01 | Ramón |
+| `asignarSiguienteTurno(ventanillaId)` | ID de ventanilla como cadena | Turno pendiente de menor secuencia, ahora en atención en la ventanilla solicitada. | Ventanilla inválida u ocupada, o fila vacía. | RF-04, RF-05 | Ramón |
+| `finalizarAtencion(ventanillaId)` | ID de ventanilla como cadena | Turno actual actualizado a atendido. La ventanilla queda libre y el turno conserva su ventanilla en el historial. | Ventanilla inválida o libre. | RF-06, RF-07 | Ramón |
+| `cancelarTurno(turnoId)` | ID de turno como cadena | Turno pendiente actualizado a cancelado. Sale de la fila y queda en el historial. | La interfaz pide confirmación antes de invocar. Se rechaza un ID inválido, inexistente o de un turno que ya no está en espera. | RF-08, RF-09, RNF-U04 | Fabio |
+| `consultarHistorial()` | Ninguna | Lista de todos los turnos, con ID, fecha/hora, estado y ventanilla cuando exista. | Devuelve una lista vacía si aún no hay turnos. | RF-10 | Fabio |
+
+La aplicación procesa una operación a la vez. El dominio valida las reglas incluso cuando se invoca directamente. Una operación rechazada conserva el estado previo y comunica a la interfaz el motivo y el identificador implicado cuando corresponda. La interfaz muestra el resultado en español y confirma los cambios después de guardar. Un fallo de escritura conserva el último estado confirmado y se comunica como error. Si al iniciar los datos son ilegibles o inválidos, se informa el problema y se preserva el almacenamiento existente.
 
 ## Colaboración y plan breve
 
-Said se encarga del entorno, la persistencia SQLite y la verificación de integración. Las otras tres asignaciones propuestas son registro y fila, ventanillas y asignación, y finalización, cancelación e historial. Cada autor desarrolla su operación con sus pruebas. El equipo acuerda los responsables restantes al crear los issues.
+### Reparto propuesto
 
-1. Registrar cada tarea y sus criterios en un issue. Se sustituye instrucciones.md por Issues para mantener una sola descripción por tarea. Seguir el avance en Projects con Por hacer, En progreso, En revisión y Hecho.
-2. Crear la rama de la tarea desde main actualizado. Coordinar las dependencias en el issue. Primero preparar el entorno y el contrato común, luego construir y probar el núcleo, integrar interfaz y SQLite y verificar el conjunto.
-3. Ejecutar PHPUnit y abrir un PR vinculado al issue. Otro integrante revisa el diff, los requisitos y la evidencia. Si solicita cambios, actualizar el mismo PR y repetir las pruebas.
-4. Integrar en main una vez aprobado y resueltas sus dependencias. Si main cambió, actualizar la rama y repetir las pruebas. Registrar la versión entregada, las contribuciones y la matriz de cumplimiento al cierre.
+| Integrante | Responsabilidad | Evidencia prevista |
+|---|---|---|
+| **Ramón** | Implementar el backend de ventanillas, asignación y finalización, con pruebas unitarias de su bloque. | Asignación FIFO desde distintas ventanillas, límite de tres turnos en atención, finalización y rechazos que preservan los datos. |
+| **Fabio** | Implementar el backend de registro, fila, cancelación e historial, con pruebas unitarias de su bloque. | Orden por secuencia cuando los registros comparten hora, cancelación solo de pendientes e historial con los cuatro estados. |
+| **Nico** | Implementar la interfaz web de las siete operaciones, incluidos los mensajes en español y la confirmación de cancelación. | Recorrido desde el navegador con actualización coherente de la fila, las ventanillas y el historial. |
+| **Said — Director del proyecto** | Coordinar el trabajo del equipo y los entregables. Preparar el entorno, implementar la persistencia SQLite y verificar la integración. | Arranque y PHPUnit desde un clon limpio por otro integrante. Pruebas de reinicio, continuidad de IDs y secuencias, datos inválidos y fallo de escritura. Matriz, evidencias y commit de entrega. |
 
-### Primeras tareas propuestas
+### Orden de trabajo
 
-- Entorno reproducible. Said prepara Docker, Composer y PHPUnit. Un segundo integrante valida los comandos desde un clon limpio.
-- Registro y fila. Verificar RF-02 y RF-03 con tres registros que comparten hora y conservan su secuencia.
-- Consulta y asignación de ventanillas. Verificar RF-01, RF-04 y RF-05, incluida la asignación con tres ventanillas ocupadas.
-- Finalización, cancelación e historial. Verificar RF-06 a RF-10 y confirmación explícita de cancelación.
-- Persistencia e integración. Said verifica RF-11, RF-12 y RD-01 a RD-03 con reinicio, secuencias, archivo inválido y fallo controlado de guardado.
-- Verificación final. Distribuir pruebas de interfaz, medición con 200 turnos, matriz, revisión de calidad y demostración.
+1. Validar los contratos y el reparto. Crear en GitHub un issue por tarea con responsable, requisitos, criterios de aceptación y dependencias. Issues reúne la información de las tareas y Projects muestra su estado en `Por hacer`, `En progreso`, `En revisión` y `Hecho`.
+2. Crear cada rama desde `main` actualizado. Ramón y Fabio pueden probar sus reglas con datos en memoria mientras Nico construye la interfaz con datos de ejemplo y Said prepara SQLite.
+3. Integrar primero el recorrido de registrar un turno y verlo en la fila. Usar ese recorrido como referencia para conectar las demás operaciones.
+4. Ejecutar PHPUnit antes de subir cada cambio y enlazar el PR con su issue. Otro integrante revisa el código, los criterios y la evidencia. Si solicita cambios, el autor actualiza el mismo PR y repite las pruebas. Integrar en `main` cuando el PR esté aprobado y sus dependencias estén resueltas.
+5. Verificar el sistema completo y preparar la entrega con las aportaciones de los cuatro. Incluir la prueba de desempeño con 200 turnos, la matriz de cumplimiento, la revisión final de calidad y el commit usado en la demostración.
