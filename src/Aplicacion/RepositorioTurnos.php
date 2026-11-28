@@ -8,7 +8,7 @@ use Sgtu\Dominio\Turno;
 
 interface RepositorioTurnos
 {
-    /** @return list<Turno> */
+    /** @return list<Turno> Todos los turnos por secuencia ascendente. */
     public function listar(): array;
 
     public function guardar(Turno $turno): void;
