@@ -18,12 +18,18 @@ docker compose exec app composer test
 docker compose exec app composer test -- --filter ServicioVentanillasTest
 ```
 
-En la copia de trabajo se instalaron las dependencias de `composer.lock` y se ejecutó `composer test` con PHP 8.4.28 y PHPUnit 12.5.45. Docker Compose requiere una ejecución en el entorno del equipo.
+En Docker Compose se instalaron las dependencias de `composer.lock` con `docker compose exec app composer install` y se ejecutó la suite completa con `docker compose exec app composer test`. PHPUnit 12.5.45 usó PHP 8.4.28 y la configuración `/app/phpunit.xml`.
 
-| Ejecución local | Resultado |
+```text
+Time: 00:00.316, Memory: 14.00 MB
+
+OK (19 tests, 97 assertions)
+```
+
+| Ejecución | Resultado |
 |---|---|
-| Suite completa | 19 pruebas, 97 aserciones |
-| Solo el issue #3 | 18 pruebas, 96 aserciones |
+| Suite completa en Docker Compose | 19 pruebas, 97 aserciones |
+| Solo el issue #3 en PHP local | 18 pruebas, 96 aserciones |
 
 ## Integrar el cambio
 
@@ -35,4 +41,4 @@ El primer commit aporta `Turno`, `EstadoTurno`, `RepositorioTurnos` y el reposit
 
 | Tarea | Aporte utilizado | Verificación |
 |---|---|---|
-| Implementar y probar el issue #3 | Codex revisó la ERS y los contratos, implementó las reglas de ventanillas y preparó pruebas y la matriz anterior. | Revisión del diff, análisis de sintaxis PHP y ejecución de PHPUnit 12.5.45 con PHP 8.4.28. El equipo debe revisar el cambio y reproducir las pruebas en su entorno Docker antes de integrar. |
+| Implementar y probar el issue #3 | Codex revisó la ERS y los contratos, implementó las reglas de ventanillas y preparó pruebas y la matriz anterior. | Revisión del diff, análisis de sintaxis PHP y ejecución de PHPUnit 12.5.45 con PHP 8.4.28. La suite completa también pasó en Docker Compose con 19 pruebas y 97 aserciones. |
