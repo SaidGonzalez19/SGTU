@@ -16,8 +16,6 @@ use Sgtu\Dominio\Turno;
 use Sgtu\Dominio\Ventanilla;
 use Sgtu\Tests\Soporte\RepositorioTurnosEnMemoria;
 
-require_once __DIR__ . '/../Soporte/RepositorioTurnosEnMemoria.php';
-
 final class ServicioVentanillasTest extends TestCase
 {
     private RepositorioTurnosEnMemoria $repositorio;
@@ -25,6 +23,8 @@ final class ServicioVentanillasTest extends TestCase
 
     protected function setUp(): void
     {
+        require_once __DIR__ . '/../Soporte/RepositorioTurnosEnMemoria.php';
+
         $this->repositorio = new RepositorioTurnosEnMemoria();
         $this->servicio = new ServicioVentanillas($this->repositorio);
     }
