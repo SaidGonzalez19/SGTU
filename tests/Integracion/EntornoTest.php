@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+namespace Sgtu\Tests\Integracion;
+
+use PDO;
 use PHPUnit\Framework\TestCase;
 
 final class EntornoTest extends TestCase
