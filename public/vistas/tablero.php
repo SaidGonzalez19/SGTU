@@ -26,6 +26,7 @@ if ($tonoAviso === '' && $modelo['exito'] !== null) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $esHistorial ? 'Historial de turnos' : 'Gestión de turnos' ?> · SGTU</title>
     <link rel="stylesheet" href="interfaz.css">
+    <script src="assets/fondos/rotacion.js"></script>
     <script src="confirmacion.js" defer></script>
 </head>
 <body>

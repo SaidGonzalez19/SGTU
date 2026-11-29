@@ -452,6 +452,14 @@ body {
     pointer-events: none;
 }
 
+html.fondo-local .fondos {
+    background: var(--fondo-local, #0c2639) center / cover no-repeat;
+}
+
+html.fondo-local .fondos > span {
+    display: none;
+}
+
 .fondos span {
     position: absolute;
     inset: 0;
