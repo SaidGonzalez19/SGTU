@@ -30,6 +30,47 @@ dialogo.addEventListener('close', () => {
     formulario.elements.confirmada.value = '';
 });
 
+const siguienteTurno = document.querySelector('.boleto-datos[draggable="true"]');
+if (siguienteTurno) {
+    const destinos = document.querySelectorAll('.ventanilla button[value="asignar"]:enabled');
+    let arrastrando = false;
+    const limpiar = () => {
+        arrastrando = false;
+        destinos.forEach((boton) => boton.closest('.ventanilla').classList.remove('destino-turno', 'sobre-destino'));
+    };
+
+    siguienteTurno.addEventListener('dragstart', (evento) => {
+        if (!destinos.length) {
+            evento.preventDefault();
+            return;
+        }
+        arrastrando = true;
+        evento.dataTransfer.effectAllowed = 'move';
+        evento.dataTransfer.setData('text/plain', siguienteTurno.querySelector('.folio').textContent);
+        destinos.forEach((boton) => boton.closest('.ventanilla').classList.add('destino-turno'));
+    });
+    siguienteTurno.addEventListener('dragend', limpiar);
+
+    destinos.forEach((boton) => {
+        const tarjeta = boton.closest('.ventanilla');
+        tarjeta.addEventListener('dragover', (evento) => {
+            if (!arrastrando) return;
+            evento.preventDefault();
+            evento.dataTransfer.dropEffect = 'move';
+            tarjeta.classList.add('sobre-destino');
+        });
+        tarjeta.addEventListener('dragleave', (evento) => {
+            if (!tarjeta.contains(evento.relatedTarget)) tarjeta.classList.remove('sobre-destino');
+        });
+        tarjeta.addEventListener('drop', (evento) => {
+            if (!arrastrando) return;
+            evento.preventDefault();
+            limpiar();
+            boton.form.requestSubmit(boton);
+        });
+    });
+}
+
 const resultado = document.querySelector('#resultado-operacion');
 const pista = document.querySelector('.terminal-pista');
 // Solo conserva avisos visuales en esta pestaña, nunca guarda turnos ni su estado.

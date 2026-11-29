@@ -525,6 +525,24 @@ body {
     font: 650 .78rem/1.3 ui-monospace, Consolas, monospace;
 }
 
+.boleto-datos[draggable="true"] {
+    cursor: grab;
+}
+
+.boleto-datos[draggable="true"]:active {
+    cursor: grabbing;
+}
+
+.ventanilla.destino-turno {
+    outline: 1px dashed #80cdef;
+    outline-offset: -3px;
+}
+
+.ventanilla.sobre-destino {
+    outline: 2px solid #b5edff;
+    box-shadow: inset 0 0 24px #68bce34d;
+}
+
 .terminal-etiqueta {
     align-self: stretch;
     display: grid;

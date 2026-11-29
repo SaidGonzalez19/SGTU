@@ -98,7 +98,7 @@ if ($tonoAviso === '' && $modelo['exito'] !== null) {
                     <?php endif; ?>
                     <?php foreach ($datos['fila'] as $indice => $turno) : ?>
                         <article class="boleto<?= $indice === 0 ? ' siguiente' : '' ?>">
-                            <div class="boleto-datos">
+                            <div class="boleto-datos"<?= $indice === 0 ? ' draggable="true"' : '' ?>>
                                 <?php renderizarFigura($indice === 0 ? 'siguiente' : 'espera', 'fila-' . $indice); ?>
                                 <div>
                                     <p class="rotulo"><?= $indice === 0 ? 'Siguiente' : 'En espera' ?></p>
