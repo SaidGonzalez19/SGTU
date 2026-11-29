@@ -39,7 +39,7 @@ if ($tonoAviso === '' && $modelo['exito'] !== null) {
                 <?= $esHistorial ? '← Volver a la fila' : 'Historial' ?>
             </a>
             <?php if ($datos !== null) : ?>
-                <form method="post" action="./">
+                <form method="post" action="<?= $esHistorial ? '?vista=historial' : './' ?>">
                     <button class="boton principal" name="accion" value="registrar">+ Registrar turno</button>
                 </form>
             <?php endif; ?>
