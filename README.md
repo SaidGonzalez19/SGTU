@@ -16,6 +16,8 @@ Abrir http://localhost:8080. Si el puerto está ocupado, definir SGTU_PORT antes
 
 ## Estructura y acuerdos de implementación propuestos
 
+La suite de `composer test` incluye `RegistroHttpTest`: inicia un servidor con el mismo PHP que ejecuta PHPUnit y comprueba POST → 303 → GET y la recarga sin duplicar turnos. Prepara una copia temporal de la entrada web, sesiones aisladas y un repositorio de prueba que conserva el escenario entre peticiones; al terminar detiene el servidor y elimina esos archivos. No necesita Python, Node ni una base SQLite de la aplicación. Esta prueba requiere las funciones estándar de PHP para procesos y conexiones HTTP locales, disponibles en el contenedor acordado. No valida persistencia real ni reinicios de SQLite.
+
 | Directorio | Responsabilidad |
 |---|---|
 | public/ | Entrada web, controles en español y presentación del resultado |
