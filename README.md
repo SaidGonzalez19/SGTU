@@ -1,6 +1,6 @@
 # Sistema de Gestión de Turnos Universitarios
 
-Proyecto ADA-09 del Equipo 2. La referencia funcional es ERS-SGTU-001 v1.0. Esta versión inicial permite abrir la página local y probar la conexión de PHP con SQLite.
+Proyecto ADA-09 del Equipo 2. La referencia funcional es ERS-SGTU-001 v1.0. La interfaz permite gestionar turnos y ventanillas con persistencia local en SQLite.
 
 ## Preparar, ejecutar y probar
 
@@ -12,11 +12,33 @@ docker compose exec app composer install
 docker compose exec app composer test
 ```
 
-Abrir http://localhost:8080. Si el puerto está ocupado, definir SGTU_PORT antes de iniciar. La primera preparación requiere conexión para descargar las imágenes y dependencias. El contenedor incluye PHP 8.4, PDO SQLite y Composer. Se versiona composer.lock para instalar las mismas dependencias. Para detener el entorno, ejecutar `docker compose down`. El volumen datos conserva el directorio /datos al recrear el contenedor. La ruta prevista para la aplicación es /datos/sgtu.sqlite. Las pruebas deben usar bases independientes.
+Abrir http://localhost:8080. Si el puerto está ocupado, definir SGTU_PORT antes de iniciar. La primera preparación requiere conexión para descargar las imágenes y dependencias. El contenedor incluye PHP 8.4, PDO SQLite y Composer. Se versiona composer.lock para instalar las mismas dependencias. Para detener el entorno, ejecutar `docker compose down`. El volumen datos conserva el directorio /datos al recrear el contenedor. La aplicación usa /datos/sgtu.sqlite, configurado mediante SGTU_DB_PATH en Compose. No usar `docker compose down -v` si se desea conservar los turnos: esa opción elimina el volumen.
+
+`src/Infraestructura/servicios.php` construye los servicios de turnos y ventanillas con el mismo repositorio SQLite. La base se crea en la primera petición si no existe; un archivo existente inválido se preserva y se muestra un error. Las sesiones guardan únicamente avisos de operaciones; los turnos se guardan en SQLite. No es necesario reconstruir la imagen por cambios de código, porque el repositorio está montado en el contenedor.
+
+### Ejecutar sin Docker
+
+Con PHP 8.4, PDO SQLite y Composer instalados, desde la raíz del repositorio:
+
+```sh
+composer install
+composer test
+php -S 127.0.0.1:8080 -t public
+```
+
+Sin SGTU_DB_PATH se usa `datos/sgtu.sqlite` dentro del repositorio, fuera de `public/`. El directorio se crea si falta y debe permitir escritura. También se puede configurar SGTU_DB_PATH con una ruta absoluta a otro archivo; no se acepta una ruta vacía ni `:memory:` para la aplicación. La base local es independiente del volumen de Docker. Los archivos SQLite se excluyen de Git.
+
+### Pruebas HTTP con SQLite
+
+La suite de `composer test` incluye `RegistroHttpTest`: inicia un servidor con el mismo PHP que ejecuta PHPUnit y comprueba POST → 303 → GET y la recarga sin duplicar turnos. Usa una copia temporal de la entrada web, el constructor real de servicios, una base SQLite independiente y sesiones aisladas. Comprueba el recorrido completo, rechazos, fallo de escritura, archivo corrupto y recuperación tras detener y volver a iniciar el servidor PHP. Al terminar detiene el servidor y elimina los archivos temporales; nunca usa la base del operador. No necesita Python ni Node.
+
+```sh
+docker compose exec app composer test -- --filter RegistroHttpTest
+```
+
+Esta prueba requiere las funciones estándar de PHP para procesos y conexiones HTTP locales, disponibles en el contenedor acordado. No ejecuta JavaScript ni sustituye la revisión de controles en un navegador o la demostración de reinicio del contenedor.
 
 ## Estructura y acuerdos de implementación propuestos
-
-La suite de `composer test` incluye `RegistroHttpTest`: inicia un servidor con el mismo PHP que ejecuta PHPUnit y comprueba POST → 303 → GET y la recarga sin duplicar turnos. Prepara una copia temporal de la entrada web, sesiones aisladas y un repositorio de prueba que conserva el escenario entre peticiones; al terminar detiene el servidor y elimina esos archivos. No necesita Python, Node ni una base SQLite de la aplicación. Esta prueba requiere las funciones estándar de PHP para procesos y conexiones HTTP locales, disponibles en el contenedor acordado. No valida persistencia real ni reinicios de SQLite.
 
 | Directorio | Responsabilidad |
 |---|---|

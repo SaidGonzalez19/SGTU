@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sgtu\Tests\Interfaz;
 
 use FilesystemIterator;
+use PDO;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -34,12 +35,16 @@ final class RegistroHttpTest extends TestCase
             $this->directorio . '/vendor/autoload.php',
             '<?php require ' . var_export($raiz . '/vendor/autoload.php', true) . ';'
         );
-        copy(__DIR__ . '/../Soporte/serviciosHttp.php', $this->directorio . '/src/Infraestructura/servicios.php');
         copy(
-            __DIR__ . '/../Soporte/RepositorioTurnosEnMemoria.php',
-            $this->directorio . '/src/Infraestructura/RepositorioTurnosEnMemoria.php'
+            $raiz . '/src/Infraestructura/servicios.php',
+            $this->directorio . '/src/Infraestructura/servicios.php'
         );
 
+        $this->iniciarServidor();
+    }
+
+    private function iniciarServidor(): void
+    {
         $socket = stream_socket_server('tcp://127.0.0.1:0', $codigo, $mensaje);
         self::assertNotFalse($socket, 'No se pudo reservar un puerto: ' . $mensaje);
         $direccion = stream_socket_get_name($socket, false);
@@ -50,7 +55,9 @@ final class RegistroHttpTest extends TestCase
                 '-S', $direccion, '-t', $this->directorio . '/public'],
             [0 => ['pipe', 'r'], 1 => ['file', $this->directorio . '/servidor.log', 'a'],
                 2 => ['file', $this->directorio . '/servidor.log', 'a']],
-            $canales
+            $canales,
+            null,
+            array_merge(getenv(), ['SGTU_DB_PATH' => $this->directorio . '/datos/sgtu.sqlite'])
         );
         self::assertIsResource($this->servidor);
         fclose($canales[0]);
@@ -116,6 +123,95 @@ final class RegistroHttpTest extends TestCase
         $historial = $this->solicitar('/?vista=historial');
         self::assertSame(200, $historial['codigo']);
         self::assertSame(1, substr_count($historial['html'], '<th scope="row">'));
+    }
+
+    public function testRecorridoCompletoPersisteTrasReiniciarElServidor(): void
+    {
+        for ($i = 1; $i <= 4; $i++) {
+            $this->operar('accion=registrar', "Turno T0{$i} registrado.");
+        }
+        $this->operar('accion=asignar&ventanilla=V02', 'Turno T01 asignado a V02.');
+        $this->operar('accion=finalizar&ventanilla=V02', 'Turno T01 atendido en V02.');
+        $this->operar('accion=asignar&ventanilla=V03', 'Turno T02 asignado a V03.');
+        $this->operar('accion=cancelar&turno=T03&confirmada=1', 'Turno T03 cancelado.');
+        $antes = $this->solicitar('/?vista=historial');
+        foreach (['Atendido', 'En atención', 'Cancelado', 'En espera', 'V02', 'V03'] as $texto) {
+            self::assertStringContainsString($texto, $antes['html']);
+        }
+
+        proc_terminate($this->servidor);
+        proc_close($this->servidor);
+        $this->servidor = null;
+        $this->cookie = '';
+        $this->iniciarServidor();
+
+        $despues = $this->solicitar('/?vista=historial');
+        self::assertSame(200, $despues['codigo']);
+        self::assertSame($antes['html'], $despues['html']);
+        $fila = $this->solicitar('/');
+        self::assertSame(1, substr_count($fila['html'], 'data-cancelar-turno='));
+        self::assertStringContainsString('data-cancelar-turno="T04"', $fila['html']);
+        self::assertSame(2, substr_count($fila['html'], 'Sin turno asignado'));
+        $this->operar('accion=registrar', 'Turno T05 registrado.');
+    }
+
+    public function testRechazosConservanLosDatosYNoMuestranExito(): void
+    {
+        $this->operar('accion=registrar', 'Turno T01 registrado.');
+        $this->operar('accion=asignar&ventanilla=V02', 'Turno T01 asignado a V02.');
+        $antes = $this->solicitar('/?vista=historial')['html'];
+        $casos = [
+            ['accion=asignar&ventanilla=V02', 'ocupada'],
+            ['accion=asignar&ventanilla=V01', 'No hay turnos en espera'],
+            ['accion=finalizar&ventanilla=V01', 'libre'],
+            ['accion=cancelar&turno=T99&confirmada=1', 'no existe'],
+            ['accion=cancelar&turno=T01&confirmada=1', 'no se puede cancelar'],
+        ];
+        foreach ($casos as [$formulario, $motivo]) {
+            $this->operar($formulario, $motivo, 422);
+            self::assertSame($antes, $this->solicitar('/?vista=historial')['html']);
+        }
+        $this->operar('accion=registrar', 'Turno T02 registrado.');
+        $this->operar('accion=cancelar&turno=T02', 'Confirma la cancelación', 422);
+        self::assertStringContainsString('data-cancelar-turno="T02"', $this->solicitar('/')['html']);
+    }
+
+    public function testFalloSQLiteNoConfirmaElRegistroYConservaHistorial(): void
+    {
+        $this->operar('accion=registrar', 'Turno T01 registrado.');
+        $antes = $this->solicitar('/?vista=historial')['html'];
+        $conexion = new PDO('sqlite:' . $this->directorio . '/datos/sgtu.sqlite');
+        $conexion->exec("CREATE TRIGGER fallo BEFORE INSERT ON turnos BEGIN
+            SELECT RAISE(FAIL, 'detalle SQL privado'); END");
+        $this->operar('accion=registrar', 'No se pudo guardar el cambio.', 503);
+        self::assertSame($antes, $this->solicitar('/?vista=historial')['html']);
+    }
+
+    public function testBaseCorruptaMuestraErrorSinModificarElArchivo(): void
+    {
+        mkdir($this->directorio . '/datos', 0700);
+        $ruta = $this->directorio . '/datos/sgtu.sqlite';
+        file_put_contents($ruta, 'archivo corrupto de prueba');
+        $respuesta = $this->solicitar('/');
+        self::assertSame(503, $respuesta['codigo']);
+        self::assertStringContainsString('almacenamiento de turnos no está disponible', $respuesta['html']);
+        self::assertStringNotContainsString('No hay turnos disponibles', $respuesta['html']);
+        self::assertStringNotContainsString($ruta, $respuesta['html']);
+        self::assertSame(303, $this->solicitar('/', 'accion=registrar')['codigo']);
+        self::assertSame(503, $this->solicitar('/')['codigo']);
+        self::assertSame('archivo corrupto de prueba', file_get_contents($ruta));
+    }
+
+    private function operar(string $formulario, string $mensaje, int $codigo = 200): void
+    {
+        self::assertSame(303, $this->solicitar('/', $formulario)['codigo']);
+        $resultado = $this->solicitar('/');
+        self::assertSame($codigo, $resultado['codigo']);
+        self::assertStringContainsString($mensaje, $resultado['html']);
+        if ($codigo !== 200) {
+            self::assertStringNotContainsString('id="resultado-operacion"', $resultado['html']);
+            self::assertStringNotContainsString('detalle SQL privado', $resultado['html']);
+        }
     }
 
     /** @return array{codigo: int, cabeceras: array<string, string>, html: string} */
