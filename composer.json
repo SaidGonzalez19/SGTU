@@ -15,6 +15,11 @@
             "Sgtu\\": "src/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Sgtu\\Tests\\": "tests/"
+        }
+    },
     "scripts": {
         "test": "phpunit"
     }

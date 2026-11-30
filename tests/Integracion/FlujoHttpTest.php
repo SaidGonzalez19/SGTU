@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sgtu\Tests\Interfaz;
+namespace Sgtu\Tests\Integracion;
 
 use FilesystemIterator;
 use PDO;
@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-final class RegistroHttpTest extends TestCase
+final class FlujoHttpTest extends TestCase
 {
     private string $directorio;
     private string $url;

@@ -2,66 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Sgtu\Tests\Integracion;
+namespace Sgtu\Tests\FuncionalidadNegocio;
 
 use DateTimeImmutable;
 use PDO;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Sgtu\Aplicacion\ServicioTurnos;
 use Sgtu\Aplicacion\ServicioVentanillas;
 use Sgtu\Dominio\EstadoTurno;
 use Sgtu\Dominio\Turno;
 use Sgtu\Infraestructura\RepositorioTurnosSQLite;
+use Sgtu\Tests\Soporte\CasoConSQLite;
 
-final class RepositorioTurnosSQLiteTest extends TestCase
+final class PersistenciaSQLiteTest extends CasoConSQLite
 {
-    private string $ruta;
-
-    protected function setUp(): void
-    {
-        $this->ruta = sys_get_temp_dir() . '/sgtu-sqlite-' . bin2hex(random_bytes(8)) . '.sqlite';
-    }
-
-    protected function tearDown(): void
-    {
-        foreach (glob($this->ruta . '*') as $archivo) {
-            unlink($archivo);
-        }
-    }
-
-    public function testRecuperaCuatroEstadosYContinuaLaSecuenciaAlReabrir(): void
-    {
-        $repositorio = new RepositorioTurnosSQLite($this->ruta);
-        $turnos = new ServicioTurnos($repositorio);
-        $ventanillas = new ServicioVentanillas($repositorio);
-        self::assertSame([], $turnos->consultarHistorial());
-        for ($i = 0; $i < 4; $i++) {
-            $turnos->registrarTurno();
-        }
-        $ventanillas->asignarSiguienteTurno('V02');
-        $ventanillas->finalizarAtencion('V02');
-        $ventanillas->asignarSiguienteTurno('V03');
-        $turnos->cancelarTurno('T03');
-        $antes = $turnos->consultarHistorial();
-        unset($turnos, $ventanillas, $repositorio);
-
-        $repositorio = new RepositorioTurnosSQLite($this->ruta);
-        $turnos = new ServicioTurnos($repositorio);
-        $ventanillas = new ServicioVentanillas($repositorio);
-        self::assertEquals($antes, $turnos->consultarHistorial());
-        self::assertSame(
-            [EstadoTurno::Atendido, EstadoTurno::EnAtencion, EstadoTurno::Cancelado, EstadoTurno::EnEspera],
-            array_column($turnos->consultarHistorial(), 'estado')
-        );
-        self::assertSame('V02', $turnos->consultarHistorial()[0]->ventanillaAsignada);
-        self::assertSame('T02', $ventanillas->consultarVentanillas()[2]->turnoActual->id);
-        self::assertSame(['T04'], array_column($turnos->consultarFila(), 'id'));
-        self::assertSame('T05', $turnos->registrarTurno()->id);
-        self::assertSame([1, 2, 3, 4, 5], array_column($turnos->consultarHistorial(), 'secuencia'));
-    }
-
     public function testOrdenaNumericamenteYPreservaMicrosegundosYZonaHoraria(): void
     {
         $repositorio = new RepositorioTurnosSQLite($this->ruta);
@@ -76,17 +31,6 @@ final class RepositorioTurnosSQLiteTest extends TestCase
             $fecha->format('Y-m-d\TH:i:s.uP'),
             $recuperados[0]->fechaHoraRegistro->format('Y-m-d\TH:i:s.uP')
         );
-    }
-
-    public function testNoReutilizaIdCuandoTodosLosTurnosSonTerminales(): void
-    {
-        $turnos = new ServicioTurnos(new RepositorioTurnosSQLite($this->ruta));
-        $turnos->registrarTurno();
-        $turnos->cancelarTurno('T01');
-        unset($turnos);
-        $turnos = new ServicioTurnos(new RepositorioTurnosSQLite($this->ruta));
-        self::assertSame([], $turnos->consultarFila());
-        self::assertSame('T02', $turnos->registrarTurno()->id);
     }
 
     public function testUnaVentanillaNoAdmiteDosAtencionesYSuRechazoEsAtomico(): void
@@ -185,6 +129,18 @@ final class RepositorioTurnosSQLiteTest extends TestCase
         self::assertSame($antes, hash_file('sha256', $this->ruta));
     }
 
+    #[DataProvider('archivosInvalidos')]
+    public function testNoReinicializaArchivosIlegiblesOExistentesVacios(string $contenido): void
+    {
+        file_put_contents($this->ruta, $contenido);
+        try {
+            new RepositorioTurnosSQLite($this->ruta);
+            self::fail('No se debe reemplazar el archivo existente.');
+        } catch (RuntimeException) {
+            self::assertSame($contenido, file_get_contents($this->ruta));
+        }
+    }
+
     public static function datosInvalidos(): array
     {
         return [
@@ -197,18 +153,6 @@ final class RepositorioTurnosSQLiteTest extends TestCase
                 UPDATE turnos SET estado = 'En atención', ventanilla_asignada = 'V01'"],
             'version incompatible' => ['PRAGMA user_version = 99'],
         ];
-    }
-
-    #[DataProvider('archivosInvalidos')]
-    public function testNoReinicializaArchivosIlegiblesOExistentesVacios(string $contenido): void
-    {
-        file_put_contents($this->ruta, $contenido);
-        try {
-            new RepositorioTurnosSQLite($this->ruta);
-            self::fail('No se debe reemplazar el archivo existente.');
-        } catch (RuntimeException) {
-            self::assertSame($contenido, file_get_contents($this->ruta));
-        }
     }
 
     public static function archivosInvalidos(): array

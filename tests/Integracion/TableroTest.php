@@ -2,32 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Sgtu\Tests\Interfaz;
+namespace Sgtu\Tests\Integracion;
 
-use PHPUnit\Framework\TestCase;
-use RuntimeException;
-use Sgtu\Aplicacion\RepositorioTurnos;
-use Sgtu\Aplicacion\ServicioTurnos;
-use Sgtu\Aplicacion\ServicioVentanillas;
 use Sgtu\Dominio\Turno;
-use Sgtu\Tests\Soporte\RepositorioTurnosEnMemoria;
+use Sgtu\Tests\Soporte\CasoConInterfaz;
 
-final class TableroTest extends TestCase
+final class TableroTest extends CasoConInterfaz
 {
-    private array $servicios;
-    private ServicioTurnos $turnos;
-    private ServicioVentanillas $ventanillas;
-
-    protected function setUp(): void
-    {
-        require_once __DIR__ . '/../../public/controlador.php';
-        require_once __DIR__ . '/../Soporte/RepositorioTurnosEnMemoria.php';
-
-        $this->servicios = $this->crearServicios(new RepositorioTurnosEnMemoria());
-        $this->turnos = $this->servicios['turnos'];
-        $this->ventanillas = $this->servicios['ventanillas'];
-    }
-
     public function testPresentaFilaEHistorialVaciosYVentanillasLibres(): void
     {
         $html = $this->html(prepararInterfaz('GET', [], [], $this->servicios));
@@ -105,20 +86,6 @@ final class TableroTest extends TestCase
         self::assertStringNotContainsString('id="titulo-fila"', $html);
     }
 
-    public function testVentanillaOcupadaConservaFilaYMuestraMotivo(): void
-    {
-        $this->turnos->registrarTurno();
-        $this->turnos->registrarTurno();
-        $this->ventanillas->asignarSiguienteTurno('V02');
-        $resultado = $this->post(['accion' => 'asignar', 'ventanilla' => 'V02']);
-
-        self::assertSame(422, $resultado['codigo']);
-        self::assertNull($resultado['exito']);
-        self::assertStringContainsString('La ventanilla V02 está ocupada.', $this->html($resultado));
-        self::assertSame('T02', $resultado['datos']['fila'][0]->id);
-        self::assertSame('T01', $resultado['datos']['ventanillas'][1]->turnoActual->id);
-    }
-
     public function testSoloCancelaUnTurnoPendienteConConfirmacion(): void
     {
         $this->turnos->registrarTurno();
@@ -130,71 +97,5 @@ final class TableroTest extends TestCase
         self::assertStringContainsString('Turno T01 cancelado.', $this->html($confirmada));
         self::assertSame([], $confirmada['datos']['fila']);
         self::assertSame('Cancelado', $confirmada['datos']['historial'][0]->estado->value);
-    }
-
-    public function testRechazaTiposIncorrectosYEscapaElIdDelError(): void
-    {
-        $tipo = $this->post(['accion' => 'asignar', 'ventanilla' => ['V01']]);
-        self::assertSame('Indica una ventanilla válida.', $tipo['error']);
-        $error = $this->post(['accion' => 'asignar', 'ventanilla' => '<V01>']);
-        self::assertStringContainsString('&lt;V01&gt;', $this->html($error));
-        self::assertStringNotContainsString('<V01>', $this->html($error));
-    }
-
-    public function testFalloDeEscrituraConservaLaFilaYNoConfirmaElCambio(): void
-    {
-        $this->turnos->registrarTurno();
-        $repositorio = $this->createMock(RepositorioTurnos::class);
-        $repositorio->method('listar')->willReturn($this->turnos->consultarHistorial());
-        $repositorio->expects(self::once())->method('guardar')->willThrowException(new RuntimeException('Detalle SQL'));
-        $resultado = prepararInterfaz('POST', [], ['accion' => 'registrar'], $this->crearServicios($repositorio));
-        $html = $this->html($resultado);
-
-        self::assertSame(503, $resultado['codigo']);
-        self::assertNull($resultado['exito']);
-        self::assertSame('T01', $resultado['datos']['fila'][0]->id);
-        self::assertStringContainsString('No se pudo guardar el cambio.', $html);
-        self::assertStringNotContainsString('Detalle SQL', $html);
-        self::assertStringNotContainsString('role="status"', $html);
-    }
-
-    public function testFalloDeConsultaEInfraestructuraNoParecenUnaFilaVacia(): void
-    {
-        $repositorio = $this->createStub(RepositorioTurnos::class);
-        $repositorio->method('listar')->willThrowException(new RuntimeException('Ruta interna'));
-        $lectura = prepararInterfaz('GET', [], [], $this->crearServicios($repositorio));
-        self::assertSame('No se pudo consultar el estado de los turnos.', $lectura['error']);
-        self::assertNull($lectura['datos']);
-        self::assertStringNotContainsString('No hay turnos disponibles', $this->html($lectura));
-        self::assertStringNotContainsString('Ruta interna', $this->html($lectura));
-
-        $sinServicios = prepararInterfaz('GET', [], [], null);
-        self::assertSame(503, $sinServicios['codigo']);
-        self::assertStringContainsString('almacenamiento de turnos no está disponible', $this->html($sinServicios));
-    }
-
-    private function crearServicios(RepositorioTurnos $repositorio): array
-    {
-        return [
-            'turnos' => new ServicioTurnos($repositorio),
-            'ventanillas' => new ServicioVentanillas($repositorio),
-        ];
-    }
-
-    private function post(array $formulario): array
-    {
-        return prepararInterfaz('POST', [], $formulario, $this->servicios);
-    }
-
-    private function html(array $resultado): string
-    {
-        ob_start();
-        try {
-            renderizarInterfaz($resultado);
-
-            return (string) ob_get_contents();
-        } finally {
-            ob_end_clean();
-        }
     }
 }

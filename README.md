@@ -30,10 +30,10 @@ Sin SGTU_DB_PATH se usa `datos/sgtu.sqlite` dentro del repositorio, fuera de `pu
 
 ### Pruebas HTTP con SQLite
 
-La suite de `composer test` incluye `RegistroHttpTest`: inicia un servidor con el mismo PHP que ejecuta PHPUnit y comprueba POST → 303 → GET y la recarga sin duplicar turnos. Usa una copia temporal de la entrada web, el constructor real de servicios, una base SQLite independiente y sesiones aisladas. Comprueba el recorrido completo, rechazos, fallo de escritura, archivo corrupto y recuperación tras detener y volver a iniciar el servidor PHP. Al terminar detiene el servidor y elimina los archivos temporales; nunca usa la base del operador. No necesita Python ni Node.
+La suite de `composer test` incluye `FlujoHttpTest`: inicia un servidor con el mismo PHP que ejecuta PHPUnit y comprueba POST → 303 → GET y la recarga sin duplicar turnos. Usa una copia temporal de la entrada web, el constructor real de servicios, una base SQLite independiente y sesiones aisladas. Comprueba el recorrido completo, rechazos, fallo de escritura, archivo corrupto y recuperación tras detener y volver a iniciar el servidor PHP. Al terminar detiene el servidor y elimina los archivos temporales; nunca usa la base del operador. No necesita Python ni Node.
 
 ```sh
-docker compose exec app composer test -- --filter RegistroHttpTest
+docker compose exec app composer test -- --filter FlujoHttpTest
 ```
 
 Esta prueba requiere las funciones estándar de PHP para procesos y conexiones HTTP locales, disponibles en el contenedor acordado. No ejecuta JavaScript ni sustituye la revisión de controles en un navegador o la demostración de reinicio del contenedor.
