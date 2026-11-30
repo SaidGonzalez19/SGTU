@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Sgtu\Tests\Integracion;
 
+use PHPUnit\Framework\Attributes\Group;
 use Sgtu\Dominio\Turno;
 use Sgtu\Tests\Soporte\CasoConInterfaz;
 
 final class TableroTest extends CasoConInterfaz
 {
+    #[Group('RF-01')]
+    #[Group('RF-03')]
+    #[Group('RF-10')]
     public function testPresentaFilaEHistorialVaciosYVentanillasLibres(): void
     {
         $html = $this->html(prepararInterfaz('GET', [], [], $this->servicios));
@@ -21,6 +25,7 @@ final class TableroTest extends CasoConInterfaz
         self::assertStringContainsString('Todavía no hay turnos registrados.', $this->html($historial));
     }
 
+    #[Group('RNF-S04')]
     public function testUnaConsultaNoProcesaUnaAccionAunqueRecibaSusCampos(): void
     {
         $resultado = prepararInterfaz('GET', ['vista' => ['historial']], ['accion' => 'registrar'], $this->servicios);
@@ -30,6 +35,9 @@ final class TableroTest extends CasoConInterfaz
         self::assertSame([], $this->turnos->consultarHistorial());
     }
 
+    #[Group('RF-02')]
+    #[Group('RF-03')]
+    #[Group('RF-12')]
     public function testRegistroGuardadoSeVeEnLaFilaConFechaYHora(): void
     {
         $resultado = $this->post(['accion' => 'registrar']);
@@ -50,6 +58,10 @@ final class TableroTest extends CasoConInterfaz
         self::assertStringContainsString('data-cancelar-turno="T01"', $html);
     }
 
+    #[Group('RF-01')]
+    #[Group('RF-04')]
+    #[Group('RF-06')]
+    #[Group('RF-12')]
     public function testAsignacionYFinalizacionSeReflejanEnLaInterfaz(): void
     {
         $this->turnos->registrarTurno();
@@ -67,6 +79,10 @@ final class TableroTest extends CasoConInterfaz
         self::assertSame('V02', $finalizacion['datos']['historial'][0]->ventanillaAsignada);
     }
 
+    #[Group('RF-10')]
+    // Alcance parcial: verifica el texto HTML; la distinción visual se revisa en navegador.
+    #[Group('RNF-U03')]
+    #[Group('CV-10')]
     public function testHistorialMuestraLosCuatroEstadosYLaVentanillaAsignada(): void
     {
         for ($i = 0; $i < 4; $i++) {
@@ -86,6 +102,10 @@ final class TableroTest extends CasoConInterfaz
         self::assertStringNotContainsString('id="titulo-fila"', $html);
     }
 
+    #[Group('RF-08')]
+    #[Group('RF-12')]
+    // Alcance parcial: verifica la confirmación en servidor; falta revisar el diálogo en navegador.
+    #[Group('RNF-U04')]
     public function testSoloCancelaUnTurnoPendienteConConfirmacion(): void
     {
         $this->turnos->registrarTurno();

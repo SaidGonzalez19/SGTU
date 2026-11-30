@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Sgtu\Tests\FuncionalidadNegocio;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use RuntimeException;
 use Sgtu\Aplicacion\RepositorioTurnos;
 use Sgtu\Aplicacion\ServicioTurnos;
@@ -13,6 +15,7 @@ use Sgtu\Tests\Soporte\CasoConInterfaz;
 
 final class RetroalimentacionTest extends CasoConInterfaz
 {
+    #[Group('RF-12')]
     public function testPropagaElErrorSiElRegistroNoSeGuarda(): void
     {
         $repositorio = $this->createMock(RepositorioTurnos::class);
@@ -24,6 +27,7 @@ final class RetroalimentacionTest extends CasoConInterfaz
         (new ServicioTurnos($repositorio))->registrarTurno();
     }
 
+    #[Group('RF-12')]
     public function testPropagaElFalloDeGuardadoSinAlterarElTurnoPrevio(): void
     {
         $pendiente = $this->guardarTurno(1);
@@ -44,6 +48,7 @@ final class RetroalimentacionTest extends CasoConInterfaz
         self::assertNull($servicio->consultarVentanillas()[0]->turnoActual);
     }
 
+    #[Group('RF-12')]
     public function testSiFallaElGuardadoSePropagaElErrorYElTurnoSigueEnEspera(): void
     {
         $pendiente = $this->turnos->registrarTurno();
@@ -65,6 +70,10 @@ final class RetroalimentacionTest extends CasoConInterfaz
         self::assertSame([$pendiente], $servicio->consultarHistorial());
     }
 
+    #[Group('RF-05')]
+    #[Group('RF-12')]
+    #[Group('RNF-U02')]
+    #[Group('CV-02')]
     public function testVentanillaOcupadaConservaFilaYMuestraMotivo(): void
     {
         $this->turnos->registrarTurno();
@@ -79,6 +88,8 @@ final class RetroalimentacionTest extends CasoConInterfaz
         self::assertSame('T01', $resultado['datos']['ventanillas'][1]->turnoActual->id);
     }
 
+    #[Group('RF-12')]
+    #[Group('RD-02')]
     public function testFalloDeEscrituraConservaLaFilaYNoConfirmaElCambio(): void
     {
         $this->turnos->registrarTurno();
@@ -96,6 +107,8 @@ final class RetroalimentacionTest extends CasoConInterfaz
         self::assertStringNotContainsString('role="status"', $html);
     }
 
+    #[Group('RF-12')]
+    #[Group('RD-03')]
     public function testFalloDeConsultaEInfraestructuraNoParecenUnaFilaVacia(): void
     {
         $repositorio = $this->createStub(RepositorioTurnos::class);
@@ -109,5 +122,40 @@ final class RetroalimentacionTest extends CasoConInterfaz
         $sinServicios = prepararInterfaz('GET', [], [], null);
         self::assertSame(503, $sinServicios['codigo']);
         self::assertStringContainsString('almacenamiento de turnos no está disponible', $this->html($sinServicios));
+    }
+
+    #[DataProvider('operacionesRechazadas')]
+    #[Group('RF-12')]
+    #[Group('RNF-U02')]
+    #[Group('RNF-R02')]
+    public function testCincoRechazosExplicanLaCausaYElIdentificador(array $formulario, string $causa, string $id): void
+    {
+        $this->turnos->registrarTurno();
+        $this->ventanillas->asignarSiguienteTurno('V02');
+        $antes = $this->turnos->consultarHistorial();
+
+        $resultado = $this->post($formulario);
+
+        self::assertSame(422, $resultado['codigo']);
+        self::assertNull($resultado['exito']);
+        self::assertStringContainsString($causa, $resultado['error']);
+        self::assertStringContainsString($id, $resultado['error']);
+        self::assertStringNotContainsString('role="status"', $this->html($resultado));
+        self::assertSame($antes, $this->turnos->consultarHistorial());
+    }
+
+    public static function operacionesRechazadas(): array
+    {
+        return [
+            'ocupada' => [['accion' => 'asignar', 'ventanilla' => 'V02'], 'ocupada', 'V02'],
+            'sin pendientes' => [['accion' => 'asignar', 'ventanilla' => 'V01'], 'No hay turnos en espera', 'V01'],
+            'libre' => [['accion' => 'finalizar', 'ventanilla' => 'V03'], 'libre', 'V03'],
+            'inexistente' => [
+                ['accion' => 'cancelar', 'turno' => 'T99', 'confirmada' => '1'], 'no existe', 'T99',
+            ],
+            'en atención' => [
+                ['accion' => 'cancelar', 'turno' => 'T01', 'confirmada' => '1'], 'En atención', 'T01',
+            ],
+        ];
     }
 }

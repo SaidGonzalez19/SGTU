@@ -4,16 +4,22 @@ declare(strict_types=1);
 
 namespace Sgtu\Tests\FuncionalidadNegocio;
 
+use PHPUnit\Framework\Attributes\Group;
 use Sgtu\Dominio\EstadoTurno;
 use Sgtu\Tests\Soporte\CasoConTurnos;
 
 final class HistorialTest extends CasoConTurnos
 {
+    #[Group('RF-10')]
     public function testElHistorialEmpiezaVacio(): void
     {
         self::assertSame([], $this->turnos->consultarHistorial());
     }
 
+    #[Group('RF-03')]
+    #[Group('RF-10')]
+    #[Group('RN-09')]
+    #[Group('CV-10')]
     public function testElHistorialIncluyeLosCuatroEstadosPorSecuenciaConFechaYVentanilla(): void
     {
         $primero = $this->turnos->registrarTurno();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sgtu\Tests\FuncionalidadNegocio;
 
+use PHPUnit\Framework\Attributes\Group;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Sgtu\Aplicacion\ServicioTurnos;
@@ -13,6 +14,10 @@ use Sgtu\Tests\Soporte\CasoConTurnos;
 
 final class RegistroYFilaTest extends CasoConTurnos
 {
+    #[Group('RF-02')]
+    #[Group('RF-03')]
+    #[Group('RN-01')]
+    #[Group('RN-02')]
     public function testRegistraTresTurnosAlFinalDeLaFila(): void
     {
         self::assertSame([], $this->turnos->consultarFila());
@@ -37,6 +42,10 @@ final class RegistroYFilaTest extends CasoConTurnos
         }
     }
 
+    #[Group('RF-02')]
+    #[Group('RF-03')]
+    #[Group('RN-01')]
+    #[Group('RN-02')]
     public function testLaFilaUsaLaSecuenciaNumericaCuandoCoincideLaFechaYHora(): void
     {
         $hora = new DateTimeImmutable('2026-11-27T09:00:00-06:00');
@@ -56,6 +65,9 @@ final class RegistroYFilaTest extends CasoConTurnos
     }
 
     #[DataProvider('estadosTerminales')]
+    #[Group('RF-02')]
+    #[Group('RN-02')]
+    #[Group('RN-09')]
     public function testContinuaLaSecuenciaDesdeElMayorTurnoGuardado(EstadoTurno $estado, ?string $ventanilla): void
     {
         $anterior = new Turno('T99', 99, new DateTimeImmutable(), $estado, $ventanilla);

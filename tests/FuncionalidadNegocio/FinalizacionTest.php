@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sgtu\Tests\FuncionalidadNegocio;
 
+use PHPUnit\Framework\Attributes\Group;
 use DomainException;
 use Sgtu\Dominio\EstadoTurno;
 use Sgtu\Dominio\Ventanilla;
@@ -11,6 +12,10 @@ use Sgtu\Tests\Soporte\CasoConTurnos;
 
 final class FinalizacionTest extends CasoConTurnos
 {
+    #[Group('RF-06')]
+    #[Group('RF-07')]
+    #[Group('RN-08')]
+    #[Group('CV-04')]
     public function testFinalizaSoloLaAtencionElegidaYPermiteReutilizarLaVentanilla(): void
     {
         $activoEnV02 = $this->guardarTurno(1, EstadoTurno::EnAtencion, 'V02');
@@ -39,6 +44,10 @@ final class FinalizacionTest extends CasoConTurnos
         self::assertSame([$atendido, $activoEnV01, $asignado], $this->repositorio->listar());
     }
 
+    #[Group('RF-07')]
+    #[Group('RN-08')]
+    #[Group('RNF-R02')]
+    #[Group('RNF-U02')]
     public function testRechazaFinalizarEnVentanillaLibreAunqueOtraEsteOcupada(): void
     {
         $this->guardarTurno(1, EstadoTurno::EnAtencion, 'V01');
@@ -47,6 +56,10 @@ final class FinalizacionTest extends CasoConTurnos
         $this->comprobarRechazoSinCambios('finalizarAtencion', 'V02', 'libre');
     }
 
+    #[Group('RF-07')]
+    #[Group('RN-08')]
+    #[Group('RN-09')]
+    #[Group('RNF-S01')]
     public function testDominioRechazaFinalizarUnTurnoAtendido(): void
     {
         $atendido = $this->guardarTurno(1, EstadoTurno::Atendido, 'V02');

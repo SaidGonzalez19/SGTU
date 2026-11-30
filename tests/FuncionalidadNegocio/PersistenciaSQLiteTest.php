@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sgtu\Tests\FuncionalidadNegocio;
 
+use PHPUnit\Framework\Attributes\Group;
 use DateTimeImmutable;
 use PDO;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -17,6 +18,8 @@ use Sgtu\Tests\Soporte\CasoConSQLite;
 
 final class PersistenciaSQLiteTest extends CasoConSQLite
 {
+    #[Group('RF-11')]
+    #[Group('RN-02')]
     public function testOrdenaNumericamenteYPreservaMicrosegundosYZonaHoraria(): void
     {
         $repositorio = new RepositorioTurnosSQLite($this->ruta);
@@ -33,6 +36,10 @@ final class PersistenciaSQLiteTest extends CasoConSQLite
         );
     }
 
+    #[Group('RF-11')]
+    #[Group('RN-04')]
+    #[Group('RNF-R02')]
+    #[Group('RD-02')]
     public function testUnaVentanillaNoAdmiteDosAtencionesYSuRechazoEsAtomico(): void
     {
         $repositorio = new RepositorioTurnosSQLite($this->ruta);
@@ -56,6 +63,8 @@ final class PersistenciaSQLiteTest extends CasoConSQLite
         self::assertEquals($antes, (new RepositorioTurnosSQLite($this->ruta))->listar());
     }
 
+    #[Group('RF-11')]
+    #[Group('RNF-R02')]
     public function testNoPermiteModificarLaFechaOriginal(): void
     {
         $repositorio = new RepositorioTurnosSQLite($this->ruta);
@@ -68,6 +77,8 @@ final class PersistenciaSQLiteTest extends CasoConSQLite
         }
     }
 
+    #[Group('RF-12')]
+    #[Group('RD-02')]
     public function testRegistroFallidoNoConfirmaNiConsumeUnIdentificador(): void
     {
         $turnos = new ServicioTurnos(new RepositorioTurnosSQLite($this->ruta));
@@ -84,6 +95,10 @@ final class PersistenciaSQLiteTest extends CasoConSQLite
         self::assertSame('T01', $turnos->registrarTurno()->id);
     }
 
+    #[Group('RF-11')]
+    #[Group('RF-12')]
+    #[Group('RD-02')]
+    #[Group('CV-09')]
     public function testFalloRealDeEscrituraRevierteInclusoUnCambioParcial(): void
     {
         $repositorio = new RepositorioTurnosSQLite($this->ruta);
@@ -109,6 +124,8 @@ final class PersistenciaSQLiteTest extends CasoConSQLite
     }
 
     #[DataProvider('datosInvalidos')]
+    #[Group('RF-11')]
+    #[Group('RD-03')]
     public function testRechazaDatosInvalidosSinAlterarElArchivo(string $sql): void
     {
         $turnos = new ServicioTurnos(new RepositorioTurnosSQLite($this->ruta));
@@ -130,6 +147,8 @@ final class PersistenciaSQLiteTest extends CasoConSQLite
     }
 
     #[DataProvider('archivosInvalidos')]
+    #[Group('RF-11')]
+    #[Group('RD-03')]
     public function testNoReinicializaArchivosIlegiblesOExistentesVacios(string $contenido): void
     {
         file_put_contents($this->ruta, $contenido);

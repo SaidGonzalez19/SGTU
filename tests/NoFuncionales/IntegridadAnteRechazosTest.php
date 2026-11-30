@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sgtu\Tests\NoFuncionales;
 
+use PHPUnit\Framework\Attributes\Group;
 use DateTimeImmutable;
 use DomainException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -14,6 +15,14 @@ use Sgtu\Tests\Soporte\CasoConTurnos;
 final class IntegridadAnteRechazosTest extends CasoConTurnos
 {
     #[DataProvider('cancelacionesInvalidas')]
+    #[Group('RF-09')]
+    #[Group('RN-07')]
+    #[Group('RN-09')]
+    #[Group('RNF-R02')]
+    #[Group('RNF-S01')]
+    #[Group('RNF-S04')]
+    #[Group('RNF-U02')]
+    #[Group('CV-06')]
     public function testElRechazoConservaLaFilaElHistorialYLaVentanilla(string $id, string $motivo): void
     {
         $hora = new DateTimeImmutable('2026-11-27T09:00:00-06:00');

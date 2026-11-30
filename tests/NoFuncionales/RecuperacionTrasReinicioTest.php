@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sgtu\Tests\NoFuncionales;
 
+use PHPUnit\Framework\Attributes\Group;
 use Sgtu\Aplicacion\ServicioTurnos;
 use Sgtu\Aplicacion\ServicioVentanillas;
 use Sgtu\Dominio\EstadoTurno;
@@ -12,6 +13,11 @@ use Sgtu\Tests\Soporte\CasoConSQLite;
 
 final class RecuperacionTrasReinicioTest extends CasoConSQLite
 {
+    #[Group('RF-11')]
+    #[Group('RN-02')]
+    #[Group('RNF-R01')]
+    #[Group('CV-07')]
+    #[Group('CV-08')]
     public function testRecuperaCuatroEstadosYContinuaLaSecuenciaAlReabrir(): void
     {
         $repositorio = new RepositorioTurnosSQLite($this->ruta);
@@ -43,6 +49,12 @@ final class RecuperacionTrasReinicioTest extends CasoConSQLite
         self::assertSame([1, 2, 3, 4, 5], array_column($turnos->consultarHistorial(), 'secuencia'));
     }
 
+    #[Group('RF-02')]
+    #[Group('RF-11')]
+    #[Group('RN-02')]
+    #[Group('RN-09')]
+    #[Group('RNF-R01')]
+    #[Group('CV-08')]
     public function testNoReutilizaIdCuandoTodosLosTurnosSonTerminales(): void
     {
         $turnos = new ServicioTurnos(new RepositorioTurnosSQLite($this->ruta));
