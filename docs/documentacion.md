@@ -1,6 +1,6 @@
 # Documentación general del SGTU
 
-El Sistema de Gestión de Turnos Universitarios permite a un operador local registrar turnos, atenderlos en tres ventanillas y consultar su historial. Sigue la [ERS-SGTU-001 v1.0](ERS_Sistema_Gestion_Turnos_ADA09.pdf). Para arrancarlo, consulta el [README](../README.md).
+El Sistema de Gestión de Turnos Universitarios permite a un operador local registrar turnos, atenderlos en tres ventanillas y consultar su historial. Sigue la [ERS-SGTU-001 v1.0](recursos/ERS_Sistema_Gestion_Turnos_ADA09.pdf). Para arrancarlo, consulta el [README](../README.md).
 
 ## Estructura del repositorio
 
@@ -16,7 +16,10 @@ El Sistema de Gestión de Turnos Universitarios permite a un operador local regi
 | `src/Dominio/` | `Turno`, `EstadoTurno` y `Ventanilla` definen las reglas de registro, FIFO, asignación y cambios de estado. No dependen de HTTP ni de SQLite. |
 | `src/Infraestructura/` | `servicios.php` construye los servicios; `RepositorioTurnosSQLite.php` lee y escribe los turnos; `esquema.sql` define la base. |
 | `tests/` | Pruebas de negocio, integración y requisitos no funcionales. |
-| `docs/` | ERS, instrucciones de las actividades, estándar, evidencias y documentación del proyecto. |
+| `docs/` | Documentación general, cumplimiento de requisitos y pruebas, estándar y calidad, y proceso y contribuciones. |
+| `docs/issues/` | Registros de implementación y verificación de los issues 3, 4 y 6. |
+| `docs/recursos/` | PDF de la ERS, las actividades ADA-08/ADA-09 y el estándar PHP. |
+| `docs/evidencias/` | Capturas de pruebas y del proceso de colaboración. |
 
 En `tests/FuncionalidadNegocio/` se comprueban las operaciones, sus reglas y la persistencia. `tests/Integracion/` cubre el entorno, el tablero y el flujo HTTP con SQLite. `tests/NoFuncionales/` comprueba desempeño, validación, integridad ante rechazos y recuperación tras reinicio. `tests/Soporte/` reúne el repositorio en memoria y las clases base que preparan servicios, interfaz y bases temporales para las pruebas; no es parte del arranque de producción.
 
@@ -60,7 +63,7 @@ Cada `Turno` contiene `id`, `secuencia`, `fechaHoraRegistro` (`DateTimeImmutable
 
 ## Referencias
 
-- [ERS-SGTU-001](ERS_Sistema_Gestion_Turnos_ADA09.pdf): requisitos y reglas.
-- [Pruebas y matriz de trazabilidad](pruebas.md): casos, resultados y evidencias.
-- [Estándar PHP y revisión de calidad](est%C3%A1ndar_calidad.md): PSR-12, hallazgos y propuestas de mejora.
+- [ERS-SGTU-001](recursos/ERS_Sistema_Gestion_Turnos_ADA09.pdf): requisitos y reglas.
+- [Pruebas y matriz de trazabilidad](cumplimiento_requisitos_pruebas.md): casos, resultados y evidencias.
+- [Estándar PHP y revisión de calidad](estandar_calidad.md): PSR-12, hallazgos y propuestas de mejora.
 - [Proceso y contribuciones](proceso_contribuciones.md): reparto, colaboración, integraciones y uso de IA.

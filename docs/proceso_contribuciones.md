@@ -47,13 +47,13 @@ Said integró en `main` los seis PR de la tabla. Indicamos quién abrió cada pr
 |---|---|---|
 | GitHub | Versionar en ramas y revisar antes de integrar. | Trabajamos en ramas e integramos mediante PR. La revisión formal varió entre entregas, como muestran #7 y #9 frente a #10 y #12. Véase la tabla anterior. |
 | GitHub Issues y Projects | Asignar responsables y mover tareas entre estados. | Asignamos responsables mediante issues y seguimos el avance en Projects. Las tarjetas de tareas integradas enlazan a sus PR. [Tablero](https://github.com/users/SaidGonzalez19/projects/1/views/1) |
-| PhpStorm | Editar PHP y usar el intérprete del contenedor. | Usamos PhpStorm para editar PHP y configuramos en el IDE el intérprete de PHP del contenedor Docker, como propusimos en ADA-08. La ejecución de PHPUnit registrada para ventanillas se hizo desde la terminal con `docker compose exec app composer test`. [Evidencia de ejecución](issue-3-ventanillas.md) |
+| PhpStorm | Editar PHP y usar el intérprete del contenedor. | Usamos PhpStorm para editar PHP y configuramos en el IDE el intérprete de PHP del contenedor Docker, como propusimos en ADA-08. La ejecución de PHPUnit registrada para ventanillas se hizo desde la terminal con `docker compose exec app composer test`. [Evidencia de ejecución](issues/issue-3-ventanillas.md) |
 | Docker Desktop y Compose | Compartir el entorno de ejecución. | Usamos Compose para construir el servicio PHP y montar el volumen de datos de SQLite. También registramos una ejecución con PHP local. [Configuración](../compose.yaml) · [README](../README.md) |
-| Composer | Instalar las mismas dependencias y ejecutar las pruebas. | Mantuvimos el archivo de bloqueo y el script de pruebas. Fabio registró el comando que ejecutó en Compose. [Definición](../composer.json) · [Registro](issue-4-turnos.md) |
-| PHPUnit | Comprobar entradas válidas e inválidas. | Ampliamos la cobertura a persistencia, HTTP y rendimiento. Migramos la prueba HTTP a PHPUnit para ejecutarla con las demás pruebas. [Integración](issue-6-persistencia.md) · [Trazabilidad](pruebas.md) |
+| Composer | Instalar las mismas dependencias y ejecutar las pruebas. | Mantuvimos el archivo de bloqueo y el script de pruebas. Fabio registró el comando que ejecutó en Compose. [Definición](../composer.json) · [Registro](issues/issue-4-turnos.md) |
+| PHPUnit | Comprobar entradas válidas e inválidas. | Ampliamos la cobertura a persistencia, HTTP y rendimiento. Migramos la prueba HTTP a PHPUnit para ejecutarla con las demás pruebas. [Integración](issues/issue-6-persistencia.md) · [Trazabilidad](cumplimiento_requisitos_pruebas.md) |
 | ChatGPT con Codex | Apoyar implementación y pruebas con revisión humana. | Declaramos el uso de Codex y registramos los resultados de las comprobaciones. La revisión manual varió entre entregas, como se detalla en el registro de IA. |
 
-[Propuesta original y flujo de diez pasos en ADA-08](ADA8_Equipo2.pdf).
+[Propuesta original y flujo de diez pasos en ADA-08](recursos/ADA8_Equipo2.pdf).
 
 ## Aportaciones por integrante
 
@@ -61,7 +61,7 @@ Said integró en `main` los seis PR de la tabla. Indicamos quién abrió cada pr
 |---|---|---|
 | Said González | Director del proyecto. Preparó el entorno y el reparto, revisó ventanillas e interfaz e integró las ramas. Implementó SQLite, el recorrido HTTP y la reorganización de pruebas con trazabilidad y medición de rendimiento. | [Entorno](https://github.com/SaidGonzalez19/SGTU/pull/2) · [SQLite](https://github.com/SaidGonzalez19/SGTU/pull/10) · [Pruebas](https://github.com/SaidGonzalez19/SGTU/pull/12) |
 | Ramón Pacheco | Implementó consulta de ventanillas, asignación y finalización, preparó pruebas y actualizó la evidencia de Docker tras revisión. Documentó el proceso de colaboración del equipo. | [Ventanillas](https://github.com/SaidGonzalez19/SGTU/pull/7) · [Proceso](https://github.com/SaidGonzalez19/SGTU/issues/14) |
-| Fabio González | Implementó registro, fila por secuencia, cancelación e historial. Probó fechas iguales, estados terminales y rechazos. | [Backend](https://github.com/SaidGonzalez19/SGTU/pull/8) · [Comprobación](issue-4-turnos.md) |
+| Fabio González | Implementó registro, fila por secuencia, cancelación e historial. Probó fechas iguales, estados terminales y rechazos. | [Backend](https://github.com/SaidGonzalez19/SGTU/pull/8) · [Comprobación](issues/issue-4-turnos.md) |
 | Nico | Implementó la interfaz y corrigió el reenvío de operaciones al recargar. También se le asignaron el README y la revisión de calidad. | [Interfaz](https://github.com/SaidGonzalez19/SGTU/pull/9) · [Documentación](https://github.com/SaidGonzalez19/SGTU/issues/13) |
 
 ## Uso y validación de IA
@@ -71,7 +71,7 @@ Usamos Codex como apoyo para implementar, preparar pruebas y redactar documentac
 | Responsable / tarea | Aporte de Codex | Revisión humana y verificación documentadas |
 |---|---|---|
 | Said · entorno, SQLite y pruebas | Preparación de contratos, persistencia, pruebas HTTP, escenarios y documentación. | #2 y #10 registran pruebas y dejan sin marcar la revisión manual del diff. #12 marca la revisión y documenta PHPUnit, PSR-12 y capturas. [#2](https://github.com/SaidGonzalez19/SGTU/pull/2) · [#10](https://github.com/SaidGonzalez19/SGTU/pull/10) · [#12](https://github.com/SaidGonzalez19/SGTU/pull/12) |
-| Ramón · ventanillas | Implementación de operaciones, pruebas y documentación. | Said reprodujo 19 pruebas y 97 aserciones, pidió ajustes y aprobó la actualización. [Revisión](https://github.com/SaidGonzalez19/SGTU/pull/7#pullrequestreview-6095545450) · [Docker](issue-3-ventanillas.md) |
+| Ramón · ventanillas | Implementación de operaciones, pruebas y documentación. | Said reprodujo 19 pruebas y 97 aserciones, pidió ajustes y aprobó la actualización. [Revisión](https://github.com/SaidGonzalez19/SGTU/pull/7#pullrequestreview-6095545450) · [Docker](issues/issue-3-ventanillas.md) |
 | Fabio · turnos | Implementación de cuatro operaciones, pruebas y registro de verificación. | El PR marca la revisión manual y presenta el resultado de Docker, 40 pruebas y 220 aserciones. [#8](https://github.com/SaidGonzalez19/SGTU/pull/8) |
 | Nico · interfaz | Apoyo en PHP, CSS y JavaScript, redirección tras POST y pruebas. | #9 registra 50 pruebas y 277 aserciones. La casilla de revisión aparece marcada con la nota «pendiente de revisión humana». Said sí dejó una solicitud formal de cambios. [Revisión](https://github.com/SaidGonzalez19/SGTU/pull/9#pullrequestreview-6104246613) |
 | Ramón · este documento | Apoyo para organizar las evidencias, comparar el uso de las herramientas con ADA-08 y redactar el documento. | En la revisión del PR #15 comprobamos que el documento incluía los apartados y las evidencias del issue #14. A partir de los comentarios, ajustamos la redacción, aclaramos el uso de PhpStorm y corregimos el número de pasos de ADA-08. [PR #15](https://github.com/SaidGonzalez19/SGTU/pull/15) |

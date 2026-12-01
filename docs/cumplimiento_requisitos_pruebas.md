@@ -2,7 +2,7 @@
 
 ## Alcance y referencia
 
-Este documento reúne el código de pruebas, la matriz de trazabilidad, las instrucciones de ejecución, los resultados de referencia y las evidencias del entregable **Pruebas** de ADA-09. Se basa en [ERS-SGTU-001 v1.0](ERS_Sistema_Gestion_Turnos_ADA09.pdf), secciones 4–7 y casos CV-01 a CV-10 de la sección 9. Incluye RF-12 y RN-10, aunque no figuran en la tabla resumida de la sección 10.
+Este documento reúne el código de pruebas, la matriz de trazabilidad, las instrucciones de ejecución, los resultados de referencia y las evidencias del entregable **Pruebas** de ADA-09. Se basa en [ERS-SGTU-001 v1.0](recursos/ERS_Sistema_Gestion_Turnos_ADA09.pdf), secciones 4–7 y casos CV-01 a CV-10 de la sección 9. Incluye RF-12 y RN-10, aunque no figuran en la tabla resumida de la sección 10.
 
 ## Código y organización
 
@@ -111,7 +111,7 @@ La matriz distingue las comprobaciones automatizadas de los aspectos que no eval
 | RNF-S03 | Configuración local y funcionamiento sin internet | La suite no evalúa la configuración de red ni la ejecución desconectada del producto | Sin evidencia PHPUnit |
 | RNF-S04 | `ValidacionEntradasTest` y cancelaciones inválidas; grupo `RNF-S04` | IDs vacíos, malformados, inexistentes y tipos incorrectos; escape HTML | E04, E06 |
 | RNF-M01 | Pruebas de dominio y servicios con repositorio en memoria | Parcial: demuestra ejecución aislada de reglas sin interfaz ni SQLite | E02–E04, E06 |
-| RNF-M02 | [Estándar PHP / PSR-12](Estandar_PHP.pdf) y legibilidad | Fuera del alcance de PHPUnit; corresponde a revisión técnica y control de estilo | Sin evidencia PHPUnit |
+| RNF-M02 | [Estándar PHP / PSR-12](recursos/Estandar_PHP.pdf) y legibilidad | Fuera del alcance de PHPUnit; corresponde a revisión técnica y control de estilo | Sin evidencia PHPUnit |
 | RNF-M03 | Suite PHPUnit e instrucciones de este documento | Escenarios automatizados de FIFO, estados, asignación, cancelación, finalización y rechazos | E01–E08 |
 | RNF-M04 | [README](../README.md) y este documento | Instrucciones de preparación, ejecución y pruebas; la suite no evalúa una instalación limpia | Documentación del repositorio |
 | RNF-M05 | Revisión final de diseño y legibilidad | Fuera del alcance de esta suite; corresponde a revisión técnica del equipo | Sin evidencia PHPUnit |
