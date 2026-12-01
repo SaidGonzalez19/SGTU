@@ -110,3 +110,5 @@ La aplicación procesa una operación a la vez. El dominio valida las reglas inc
 3. Integrar primero el recorrido de registrar un turno y verlo en la fila. Usar ese recorrido como referencia para conectar las demás operaciones.
 4. Ejecutar PHPUnit antes de subir cada cambio y enlazar el PR con su issue. Otro integrante revisa el código, los criterios y la evidencia. Si solicita cambios, el autor actualiza el mismo PR y repite las pruebas. Integrar en `main` cuando el PR esté aprobado y sus dependencias estén resueltas.
 5. Verificar el sistema completo y preparar la entrega con las aportaciones de los cuatro. Incluir la prueba de desempeño con 200 turnos, la matriz de cumplimiento, la revisión final de calidad y el commit usado en la demostración.
+
+[Proceso y contribuciones del equipo](docs/proceso_contribuciones.md) reúne el seguimiento de los issues, las revisiones, las integraciones y la validación del uso de IA.

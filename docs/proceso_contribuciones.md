@@ -6,6 +6,10 @@
 
 El equipo repartió el trabajo mediante issues. Para ventanillas, Ramón llevó el #3 a la rama `feature/ventanillas-3` y abrió el PR #7 con su registro de comprobación. Said reprodujo las pruebas y pidió corregir la autoría, registrar la ejecución en Docker y resumir el cambio. La rama incorporó la evidencia en `07d6e9b`. GitHub registra la solicitud de cambios, la aprobación posterior y la integración en `main`. [Solicitud de cambios](https://github.com/SaidGonzalez19/SGTU/pull/7#pullrequestreview-6095545450) · [Aprobación](https://github.com/SaidGonzalez19/SGTU/pull/7#pullrequestreview-6095774394).
 
+![Issue 14 con el responsable, el entregable y sus criterios](evidencias/proceso/issue-14.png)
+
+*El issue #14 asigna a Ramón el punto 5 de ADA-09, identifica el archivo de entrega y especifica las evidencias requeridas.* [Issue #14](https://github.com/SaidGonzalez19/SGTU/issues/14).
+
 ![Registro de comprobación aportado por Ramón](evidencias/proceso/pr-7.png)
 
 *PR #7. La captura aportada por Ramón muestra el vínculo con el issue, la declaración de Codex y la salida de PHPUnit con 19 pruebas y 97 aserciones. La aprobación del revisor se consulta en el enlace anterior.* [PR #7](https://github.com/SaidGonzalez19/SGTU/pull/7).
