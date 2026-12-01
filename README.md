@@ -56,3 +56,5 @@
 
 3. Abre [http://localhost:8080/](http://localhost:8080/). Los turnos se guardan en `datos/sgtu.sqlite`; si usas `SGTU_DB_PATH`, indica una ruta absoluta con permisos de escritura.
 4. Detén el servidor con `Ctrl+C`. Para ejecutar las pruebas sin Docker, usa `composer test` desde la raíz del repositorio.
+
+[Documentación general](docs/documentacion.md) · [Proceso y contribuciones](docs/proceso_contribuciones.md)
