@@ -42,7 +42,7 @@
    docker compose exec app composer test -- tests/Integracion/FlujoHttpTest.php
    ```
 
-3. Consulta [Pruebas y matriz de trazabilidad](docs/pruebas.md) para ver los requisitos, casos y evidencias, y [Estándar PHP y revisión de calidad](docs/est%C3%A1ndar_calidad.md) para revisar el estilo y los hallazgos del código.
+3. Consulta [Pruebas y matriz de trazabilidad](docs/cumplimiento_requisitos_pruebas.md) para ver los requisitos, casos y evidencias, y [Estándar PHP y revisión de calidad](docs/estandar_calidad.md) para revisar el estilo y los hallazgos del código.
 
 ## Ejecutar sin Docker
 
@@ -57,4 +57,14 @@
 3. Abre [http://localhost:8080/](http://localhost:8080/). Los turnos se guardan en `datos/sgtu.sqlite`; si usas `SGTU_DB_PATH`, indica una ruta absoluta con permisos de escritura.
 4. Detén el servidor con `Ctrl+C`. Para ejecutar las pruebas sin Docker, usa `composer test` desde la raíz del repositorio.
 
-[Documentación general](docs/documentacion.md) · [Proceso y contribuciones](docs/proceso_contribuciones.md)
+## Entregables
+
+| Entregable | Archivo o referencia |
+|---|---|
+| Producto ejecutable | [Descargar SGTU_Equipo2.zip](docs/SGTU_Equipo2.zip) |
+| Cumplimiento de requisitos | [Cumplimiento de requisitos y pruebas](docs/cumplimiento_requisitos_pruebas.md) |
+| Pruebas | [Ejecución, resultados y evidencias](docs/cumplimiento_requisitos_pruebas.md#organización-de-las-pruebas) |
+| Calidad y documentación | [Estándar y revisión de calidad](docs/estandar_calidad.md) · [README](README.md) |
+| Proceso y contribuciones | [Proceso y contribuciones del equipo](docs/proceso_contribuciones.md) |
+
+La estructura y organización del proyecto se describen en la [documentación general](docs/documentacion.md).
