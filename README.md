@@ -42,7 +42,7 @@
    docker compose exec app composer test -- tests/Integracion/FlujoHttpTest.php
    ```
 
-3. Consulta [Pruebas y matriz de trazabilidad](docs/pruebas.md) para ver los requisitos, casos y evidencias.
+3. Consulta [Pruebas y matriz de trazabilidad](docs/pruebas.md) para ver los requisitos, casos y evidencias, y [Estándar PHP y revisión de calidad](docs/est%C3%A1ndar_calidad.md) para revisar el estilo y los hallazgos del código.
 
 ## Ejecutar sin Docker
 
