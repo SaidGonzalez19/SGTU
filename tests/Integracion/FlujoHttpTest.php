@@ -2,15 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Sgtu\Tests\Interfaz;
+namespace Sgtu\Tests\Integracion;
 
+use PHPUnit\Framework\Attributes\Group;
 use FilesystemIterator;
 use PDO;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-final class RegistroHttpTest extends TestCase
+final class FlujoHttpTest extends TestCase
 {
     private string $directorio;
     private string $url;
@@ -98,6 +99,8 @@ final class RegistroHttpTest extends TestCase
         }
     }
 
+    #[Group('RF-02')]
+    #[Group('RF-12')]
     public function testRecargarTrasRegistrarNoCreaOtroTurnoNiRepiteElAviso(): void
     {
         $inicial = $this->solicitar('/?vista=historial');
@@ -125,6 +128,12 @@ final class RegistroHttpTest extends TestCase
         self::assertSame(1, substr_count($historial['html'], '<th scope="row">'));
     }
 
+    #[Group('RF-11')]
+    #[Group('RF-12')]
+    #[Group('RNF-R01')]
+    #[Group('CV-07')]
+    #[Group('CV-08')]
+    #[Group('CV-10')]
     public function testRecorridoCompletoPersisteTrasReiniciarElServidor(): void
     {
         for ($i = 1; $i <= 4; $i++) {
@@ -155,6 +164,17 @@ final class RegistroHttpTest extends TestCase
         $this->operar('accion=registrar', 'Turno T05 registrado.');
     }
 
+    #[Group('RF-05')]
+    #[Group('RF-07')]
+    #[Group('RF-09')]
+    #[Group('RF-12')]
+    #[Group('RN-10')]
+    #[Group('RNF-R02')]
+    #[Group('RNF-U02')]
+    // Alcance parcial: solicitudes HTTP sin ejecutar el diálogo JavaScript de confirmación.
+    #[Group('RNF-U04')]
+    #[Group('CV-02')]
+    #[Group('CV-06')]
     public function testRechazosConservanLosDatosYNoMuestranExito(): void
     {
         $this->operar('accion=registrar', 'Turno T01 registrado.');
@@ -176,6 +196,9 @@ final class RegistroHttpTest extends TestCase
         self::assertStringContainsString('data-cancelar-turno="T02"', $this->solicitar('/')['html']);
     }
 
+    #[Group('RF-12')]
+    #[Group('RD-02')]
+    #[Group('CV-09')]
     public function testFalloSQLiteNoConfirmaElRegistroYConservaHistorial(): void
     {
         $this->operar('accion=registrar', 'Turno T01 registrado.');
@@ -187,6 +210,8 @@ final class RegistroHttpTest extends TestCase
         self::assertSame($antes, $this->solicitar('/?vista=historial')['html']);
     }
 
+    #[Group('RF-12')]
+    #[Group('RD-03')]
     public function testBaseCorruptaMuestraErrorSinModificarElArchivo(): void
     {
         mkdir($this->directorio . '/datos', 0700);

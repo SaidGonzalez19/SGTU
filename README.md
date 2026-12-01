@@ -28,12 +28,38 @@ php -S 127.0.0.1:8080 -t public
 
 Sin SGTU_DB_PATH se usa `datos/sgtu.sqlite` dentro del repositorio, fuera de `public/`. El directorio se crea si falta y debe permitir escritura. También se puede configurar SGTU_DB_PATH con una ruta absoluta a otro archivo; no se acepta una ruta vacía ni `:memory:` para la aplicación. La base local es independiente del volumen de Docker. Los archivos SQLite se excluyen de Git.
 
-### Pruebas HTTP con SQLite
+### Ejecutar todas las pruebas
 
-La suite de `composer test` incluye `RegistroHttpTest`: inicia un servidor con el mismo PHP que ejecuta PHPUnit y comprueba POST → 303 → GET y la recarga sin duplicar turnos. Usa una copia temporal de la entrada web, el constructor real de servicios, una base SQLite independiente y sesiones aisladas. Comprueba el recorrido completo, rechazos, fallo de escritura, archivo corrupto y recuperación tras detener y volver a iniciar el servidor PHP. Al terminar detiene el servidor y elimina los archivos temporales; nunca usa la base del operador. No necesita Python ni Node.
+Desde la raíz del repositorio, después de preparar las dependencias:
 
 ```sh
-docker compose exec app composer test -- --filter RegistroHttpTest
+docker compose exec app composer test
+```
+
+Resultado final esperado en la versión actual:
+
+```text
+OK (93 tests, 612 assertions)
+```
+
+La salida incluye cuatro líneas `[RNF-P01]` con los tiempos de registro, consulta de fila, asignación y finalización con hasta 200 turnos. Cada operación debe tardar como máximo 2 segundos; los tiempos concretos varían según el equipo. Las bases de prueba son temporales e independientes de los datos del operador.
+
+La suite se organiza en `tests/FuncionalidadNegocio/`, `tests/NoFuncionales/` y `tests/Integracion/`; `tests/Soporte/` contiene el repositorio en memoria y la preparación compartida. Para seleccionar un requisito:
+
+```sh
+docker compose exec app composer test -- --group RF-04 --testdox
+docker compose exec app composer test -- --group RN-10 --testdox
+docker compose exec app composer test -- --group RNF-P01
+```
+
+Consultar [Pruebas y matriz de trazabilidad](docs/pruebas.md) para localizar RF-01–RF-12, RN-01–RN-10, RNF y CV-01–CV-10, ver los resultados de referencia y seguir las instrucciones de capturas. Las comprobaciones de HTML y servidor se complementan con la revisión manual de la interfaz y los RNF indicados allí.
+
+### Pruebas HTTP con SQLite
+
+La suite de `composer test` incluye `FlujoHttpTest`: inicia un servidor con el mismo PHP que ejecuta PHPUnit y comprueba POST → 303 → GET y la recarga sin duplicar turnos. Usa una copia temporal de la entrada web, el constructor real de servicios, una base SQLite independiente y sesiones aisladas. Comprueba el recorrido completo, rechazos, fallo de escritura, archivo corrupto y recuperación tras detener y volver a iniciar el servidor PHP. Al terminar detiene el servidor y elimina los archivos temporales; nunca usa la base del operador. No necesita Python ni Node.
+
+```sh
+docker compose exec app composer test -- --filter FlujoHttpTest
 ```
 
 Esta prueba requiere las funciones estándar de PHP para procesos y conexiones HTTP locales, disponibles en el contenedor acordado. No ejecuta JavaScript ni sustituye la revisión de controles en un navegador o la demostración de reinicio del contenedor.

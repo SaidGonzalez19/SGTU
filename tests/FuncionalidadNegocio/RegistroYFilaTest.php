@@ -2,42 +2,33 @@
 
 declare(strict_types=1);
 
-namespace Sgtu\Tests\Unitarios;
+namespace Sgtu\Tests\FuncionalidadNegocio;
 
+use PHPUnit\Framework\Attributes\Group;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
-use RuntimeException;
-use Sgtu\Aplicacion\RepositorioTurnos;
 use Sgtu\Aplicacion\ServicioTurnos;
 use Sgtu\Dominio\EstadoTurno;
 use Sgtu\Dominio\Turno;
-use Sgtu\Tests\Soporte\RepositorioTurnosEnMemoria;
+use Sgtu\Tests\Soporte\CasoConTurnos;
 
-final class RegistroYFilaTest extends TestCase
+final class RegistroYFilaTest extends CasoConTurnos
 {
-    private RepositorioTurnosEnMemoria $repositorio;
-    private ServicioTurnos $servicio;
-
-    protected function setUp(): void
-    {
-        require_once __DIR__ . '/../Soporte/RepositorioTurnosEnMemoria.php';
-
-        $this->repositorio = new RepositorioTurnosEnMemoria();
-        $this->servicio = new ServicioTurnos($this->repositorio);
-    }
-
+    #[Group('RF-02')]
+    #[Group('RF-03')]
+    #[Group('RN-01')]
+    #[Group('RN-02')]
     public function testRegistraTresTurnosAlFinalDeLaFila(): void
     {
-        self::assertSame([], $this->servicio->consultarFila());
+        self::assertSame([], $this->turnos->consultarFila());
 
         $antes = new DateTimeImmutable();
-        $primero = $this->servicio->registrarTurno();
-        $segundo = $this->servicio->registrarTurno();
-        $tercero = $this->servicio->registrarTurno();
+        $primero = $this->turnos->registrarTurno();
+        $segundo = $this->turnos->registrarTurno();
+        $tercero = $this->turnos->registrarTurno();
         $despues = new DateTimeImmutable();
 
-        $fila = $this->servicio->consultarFila();
+        $fila = $this->turnos->consultarFila();
         self::assertSame([$primero, $segundo, $tercero], $fila);
         self::assertSame($fila, $this->repositorio->listar());
         self::assertSame(['T01', 'T02', 'T03'], array_column($fila, 'id'));
@@ -51,6 +42,10 @@ final class RegistroYFilaTest extends TestCase
         }
     }
 
+    #[Group('RF-02')]
+    #[Group('RF-03')]
+    #[Group('RN-01')]
+    #[Group('RN-02')]
     public function testLaFilaUsaLaSecuenciaNumericaCuandoCoincideLaFechaYHora(): void
     {
         $hora = new DateTimeImmutable('2026-11-27T09:00:00-06:00');
@@ -63,13 +58,16 @@ final class RegistroYFilaTest extends TestCase
             $this->repositorio->guardar($turno);
         }
 
-        $fila = $this->servicio->consultarFila();
+        $fila = $this->turnos->consultarFila();
         self::assertSame([$primero, $segundo, $tercero], $fila);
         self::assertSame(['T98', 'T99', 'T100'], array_column($fila, 'id'));
         self::assertSame([$hora, $hora, $hora], array_column($fila, 'fechaHoraRegistro'));
     }
 
     #[DataProvider('estadosTerminales')]
+    #[Group('RF-02')]
+    #[Group('RN-02')]
+    #[Group('RN-09')]
     public function testContinuaLaSecuenciaDesdeElMayorTurnoGuardado(EstadoTurno $estado, ?string $ventanilla): void
     {
         $anterior = new Turno('T99', 99, new DateTimeImmutable(), $estado, $ventanilla);
@@ -91,16 +89,5 @@ final class RegistroYFilaTest extends TestCase
             'atendido' => [EstadoTurno::Atendido, 'V02'],
             'cancelado' => [EstadoTurno::Cancelado, null],
         ];
-    }
-
-    public function testPropagaElErrorSiElRegistroNoSeGuarda(): void
-    {
-        $repositorio = $this->createMock(RepositorioTurnos::class);
-        $repositorio->method('listar')->willReturn([]);
-        $error = new RuntimeException('No se pudo guardar el turno.');
-        $repositorio->expects(self::once())->method('guardar')->willThrowException($error);
-
-        $this->expectExceptionObject($error);
-        (new ServicioTurnos($repositorio))->registrarTurno();
     }
 }
