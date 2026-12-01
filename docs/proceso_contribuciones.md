@@ -6,7 +6,15 @@ En este documento presentamos el proceso de colaboración seguido durante el des
 
 ## De la tarea a la integración
 
-Tomamos como referencia el flujo de trabajo acordado en ADA-08 y distribuimos las tareas mediante GitHub Issues. Asignamos a Ramón el [issue #3](https://github.com/SaidGonzalez19/SGTU/issues/3) para implementar las operaciones de ventanillas. Ramón trabajó en la rama `feature/ventanillas-3` y abrió el [PR #7](https://github.com/SaidGonzalez19/SGTU/pull/7). Said reprodujo las pruebas y solicitó ajustes en la autoría de los commits, la evidencia en Docker y la descripción del PR. Ramón incorporó las correcciones en la misma rama y, tras la aprobación de Said, integramos el cambio a `main`. [Solicitud de cambios](https://github.com/SaidGonzalez19/SGTU/pull/7#pullrequestreview-6095545450) · [Aprobación](https://github.com/SaidGonzalez19/SGTU/pull/7#pullrequestreview-6095774394).
+Tomamos como referencia el flujo de trabajo acordado en ADA-08 y distribuimos las tareas mediante GitHub Issues. Trabajamos en ramas y usamos pull requests para revisar e integrar los cambios a `main`.
+
+### Ejemplo del flujo de trabajo: operaciones de ventanillas
+
+El [issue #3](https://github.com/SaidGonzalez19/SGTU/issues/3) muestra cómo aplicamos este flujo. Asignamos la tarea a Ramón, quien implementó las operaciones de ventanillas en la rama `feature/ventanillas-3` y abrió el [PR #7](https://github.com/SaidGonzalez19/SGTU/pull/7). Said reprodujo las pruebas y solicitó ajustes en la autoría de los commits, la evidencia de ejecución en Docker y la descripción del PR. Ramón incorporó las correcciones en la misma rama y, tras la aprobación de Said, integramos el cambio a `main`. [Solicitud de cambios](https://github.com/SaidGonzalez19/SGTU/pull/7#pullrequestreview-6095545450) · [Aprobación](https://github.com/SaidGonzalez19/SGTU/pull/7#pullrequestreview-6095774394).
+
+### Evidencias del proyecto
+
+Las capturas siguientes muestran la asignación de la documentación en el issue #14, el registro de comprobación del PR #7 y el seguimiento de las tareas del equipo en GitHub Projects.
 
 ![Issue 14 con el responsable, el entregable y sus criterios](evidencias/proceso/issue-14.png)
 
