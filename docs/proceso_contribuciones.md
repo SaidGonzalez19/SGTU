@@ -78,4 +78,4 @@ El equipo utilizó Codex como apoyo para implementar, preparar pruebas y redacta
 
 - [Repositorio del SGTU](https://github.com/SaidGonzalez19/SGTU) y [historial de `main`](https://github.com/SaidGonzalez19/SGTU/commits/main/).
 - [Issues](https://github.com/SaidGonzalez19/SGTU/issues?q=is%3Aissue) y [pull requests](https://github.com/SaidGonzalez19/SGTU/pulls?q=is%3Apr).
-- [Tablero SGTU - ADA9 (requiere acceso al proyecto)](https://github.com/users/SaidGonzalez19/projects/1/views/1).
+- [Tablero SGTU - ADA9](https://github.com/users/SaidGonzalez19/projects/1/views/1).
