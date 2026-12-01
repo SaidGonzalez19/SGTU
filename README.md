@@ -57,13 +57,11 @@
 3. Abre [http://localhost:8080/](http://localhost:8080/). Los turnos se guardan en `datos/sgtu.sqlite`; si usas `SGTU_DB_PATH`, indica una ruta absoluta con permisos de escritura.
 4. Detén el servidor con `Ctrl+C`. Para ejecutar las pruebas sin Docker, usa `composer test` desde la raíz del repositorio.
 
-[Documentación general](docs/documentacion.md) · [Proceso y contribuciones](docs/proceso_contribuciones.md)
-
 ## Entregables
 
 | Entregable | Archivo o referencia |
 |---|---|
-| Producto ejecutable | ZIP del proyecto por incorporar. |
+| Producto ejecutable | [Descargar SGTU_Equipo2.zip](docs/SGTU_Equipo2.zip) |
 | Cumplimiento de requisitos | [Cumplimiento de requisitos y pruebas](docs/cumplimiento_requisitos_pruebas.md) |
 | Pruebas | [Ejecución, resultados y evidencias](docs/cumplimiento_requisitos_pruebas.md#organización-de-las-pruebas) |
 | Calidad y documentación | [Estándar y revisión de calidad](docs/estandar_calidad.md) · [README](README.md) |
