@@ -1,16 +1,14 @@
 # Proceso y contribuciones del SGTU
 
-**ADA-09 · Equipo 2 · Entregable 5**
-
-En este documento presentamos el proceso de colaboración seguido durante el desarrollo del Sistema de Gestión de Turnos Universitarios. Describimos la organización de tareas, las revisiones e integraciones, la aplicación de las herramientas seleccionadas en ADA-08 y las aportaciones de cada integrante. También registramos el uso de Codex y la verificación de sus aportes.
+Este documento presenta el proceso de colaboración seguido durante el desarrollo del Sistema de Gestión de Turnos Universitarios. Se describen la organización de tareas, las revisiones e integraciones, la aplicación de las herramientas seleccionadas en ADA-08 y las aportaciones de cada integrante. También se registra el uso de Codex y la verificación de sus aportes.
 
 ## De la tarea a la integración
 
-Tomamos como referencia el flujo de trabajo acordado en ADA-08 y distribuimos las tareas mediante GitHub Issues. Trabajamos en ramas y usamos pull requests para revisar e integrar los cambios a `main`.
+El equipo tomó como referencia el flujo de trabajo acordado en ADA-08 y distribuyó las tareas mediante GitHub Issues. Se trabajó en ramas y se utilizaron pull requests para revisar e integrar los cambios a `main`.
 
 ### Ejemplo del flujo de trabajo: operaciones de ventanillas
 
-El [issue #3](https://github.com/SaidGonzalez19/SGTU/issues/3) muestra cómo aplicamos este flujo. Asignamos la tarea a Ramón, quien implementó las operaciones de ventanillas en la rama `feature/ventanillas-3` y abrió el [PR #7](https://github.com/SaidGonzalez19/SGTU/pull/7). Said reprodujo las pruebas y solicitó ajustes en la autoría de los commits, la evidencia de ejecución en Docker y la descripción del PR. Ramón incorporó las correcciones en la misma rama y, tras la aprobación de Said, integramos el cambio a `main`. [Solicitud de cambios](https://github.com/SaidGonzalez19/SGTU/pull/7#pullrequestreview-6095545450) · [Aprobación](https://github.com/SaidGonzalez19/SGTU/pull/7#pullrequestreview-6095774394).
+El [issue #3](https://github.com/SaidGonzalez19/SGTU/issues/3) muestra la aplicación de este flujo. La tarea se asignó a Ramón, quien implementó las operaciones de ventanillas en la rama `feature/ventanillas-3` y abrió el [PR #7](https://github.com/SaidGonzalez19/SGTU/pull/7). Said reprodujo las pruebas y solicitó ajustes en la autoría de los commits, la evidencia de ejecución en Docker y la descripción del PR. Ramón incorporó las correcciones en la misma rama y, tras la aprobación de Said, se integró el cambio a `main`. [Solicitud de cambios](https://github.com/SaidGonzalez19/SGTU/pull/7#pullrequestreview-6095545450) · [Aprobación](https://github.com/SaidGonzalez19/SGTU/pull/7#pullrequestreview-6095774394).
 
 ### Evidencias del proyecto
 
@@ -30,7 +28,7 @@ Las capturas siguientes muestran la asignación de la documentación en el issue
 
 ## Revisiones e integraciones
 
-Said integró en `main` los seis PR de la tabla. Indicamos quién abrió cada propuesta y qué comprobaciones y revisiones quedaron registradas.
+Said integró en `main` los seis PR de la tabla. La tabla indica quién abrió cada propuesta y qué comprobaciones y revisiones quedaron registradas.
 
 | Issue / PR | Autor | Cambio integrado | Revisión o comprobación registrada | Merge |
 |---|---|---|---|---|
@@ -43,15 +41,15 @@ Said integró en `main` los seis PR de la tabla. Indicamos quién abrió cada pr
 
 ## Del entorno propuesto en ADA-08 al utilizado en ADA-09
 
-| Herramienta | Propuesta de ADA-08 | Cómo la usamos en ADA-09 |
+| Herramienta | Propuesta de ADA-08 | Uso en ADA-09 |
 |---|---|---|
-| GitHub | Versionar en ramas y revisar antes de integrar. | Trabajamos en ramas e integramos mediante PR. La revisión formal varió entre entregas, como muestran #7 y #9 frente a #10 y #12. Véase la tabla anterior. |
-| GitHub Issues y Projects | Asignar responsables y mover tareas entre estados. | Asignamos responsables mediante issues y seguimos el avance en Projects. Las tarjetas de tareas integradas enlazan a sus PR. [Tablero](https://github.com/users/SaidGonzalez19/projects/1/views/1) |
-| PhpStorm | Editar PHP y usar el intérprete del contenedor. | Usamos PhpStorm para editar PHP y configuramos en el IDE el intérprete de PHP del contenedor Docker, como propusimos en ADA-08. La ejecución de PHPUnit registrada para ventanillas se hizo desde la terminal con `docker compose exec app composer test`. [Evidencia de ejecución](issues/issue-3-ventanillas.md) |
-| Docker Desktop y Compose | Compartir el entorno de ejecución. | Usamos Compose para construir el servicio PHP y montar el volumen de datos de SQLite. También registramos una ejecución con PHP local. [Configuración](../compose.yaml) · [README](../README.md) |
-| Composer | Instalar las mismas dependencias y ejecutar las pruebas. | Mantuvimos el archivo de bloqueo y el script de pruebas. Fabio registró el comando que ejecutó en Compose. [Definición](../composer.json) · [Registro](issues/issue-4-turnos.md) |
-| PHPUnit | Comprobar entradas válidas e inválidas. | Ampliamos la cobertura a persistencia, HTTP y rendimiento. Migramos la prueba HTTP a PHPUnit para ejecutarla con las demás pruebas. [Integración](issues/issue-6-persistencia.md) · [Trazabilidad](cumplimiento_requisitos_pruebas.md) |
-| ChatGPT con Codex | Apoyar implementación y pruebas con revisión humana. | Declaramos el uso de Codex y registramos los resultados de las comprobaciones. La revisión manual varió entre entregas, como se detalla en el registro de IA. |
+| GitHub | Versionar en ramas y revisar antes de integrar. | El equipo trabajó en ramas e integró los cambios mediante PR. La revisión formal varió entre entregas, como muestran #7 y #9 frente a #10 y #12. Véase la tabla anterior. |
+| GitHub Issues y Projects | Asignar responsables y mover tareas entre estados. | Se asignaron responsables mediante issues y se dio seguimiento al avance en Projects. Las tarjetas de tareas integradas enlazan a sus PR. [Tablero](https://github.com/users/SaidGonzalez19/projects/1/views/1) |
+| PhpStorm | Editar PHP y usar el intérprete del contenedor. | Se utilizó PhpStorm para editar PHP y se configuró en el IDE el intérprete de PHP del contenedor Docker, conforme a lo propuesto en ADA-08. La ejecución de PHPUnit registrada para ventanillas se hizo desde la terminal con `docker compose exec app composer test`. [Evidencia de ejecución](issues/issue-3-ventanillas.md) |
+| Docker Desktop y Compose | Compartir el entorno de ejecución. | Se utilizó Compose para construir el servicio PHP y montar el volumen de datos de SQLite. También se registró una ejecución con PHP local. [Configuración](../compose.yaml) · [README](../README.md) |
+| Composer | Instalar las mismas dependencias y ejecutar las pruebas. | Se mantuvieron el archivo de bloqueo y el script de pruebas. Fabio registró el comando que ejecutó en Compose. [Definición](../composer.json) · [Registro](issues/issue-4-turnos.md) |
+| PHPUnit | Comprobar entradas válidas e inválidas. | Se amplió la cobertura a persistencia, HTTP y rendimiento. La prueba HTTP se migró a PHPUnit para ejecutarla con las demás pruebas. [Integración](issues/issue-6-persistencia.md) · [Trazabilidad](cumplimiento_requisitos_pruebas.md) |
+| ChatGPT con Codex | Apoyar implementación y pruebas con revisión humana. | Se declaró el uso de Codex y se registraron los resultados de las comprobaciones. La revisión manual varió entre entregas, como se detalla en el registro de IA. |
 
 [Propuesta original y flujo de diez pasos en ADA-08](recursos/ADA8_Equipo2.pdf).
 
@@ -66,7 +64,7 @@ Said integró en `main` los seis PR de la tabla. Indicamos quién abrió cada pr
 
 ## Uso y validación de IA
 
-Usamos Codex como apoyo para implementar, preparar pruebas y redactar documentación. Registramos las comprobaciones y revisiones de cada entrega en la siguiente tabla.
+El equipo utilizó Codex como apoyo para implementar, preparar pruebas y redactar documentación. En la siguiente tabla se registran las comprobaciones y revisiones de cada entrega.
 
 | Responsable / tarea | Aporte de Codex | Revisión humana y verificación documentadas |
 |---|---|---|
@@ -74,7 +72,7 @@ Usamos Codex como apoyo para implementar, preparar pruebas y redactar documentac
 | Ramón · ventanillas | Implementación de operaciones, pruebas y documentación. | Said reprodujo 19 pruebas y 97 aserciones, pidió ajustes y aprobó la actualización. [Revisión](https://github.com/SaidGonzalez19/SGTU/pull/7#pullrequestreview-6095545450) · [Docker](issues/issue-3-ventanillas.md) |
 | Fabio · turnos | Implementación de cuatro operaciones, pruebas y registro de verificación. | El PR marca la revisión manual y presenta el resultado de Docker, 40 pruebas y 220 aserciones. [#8](https://github.com/SaidGonzalez19/SGTU/pull/8) |
 | Nico · interfaz | Apoyo en PHP, CSS y JavaScript, redirección tras POST y pruebas. | #9 registra 50 pruebas y 277 aserciones. La casilla de revisión aparece marcada con la nota «pendiente de revisión humana». Said sí dejó una solicitud formal de cambios. [Revisión](https://github.com/SaidGonzalez19/SGTU/pull/9#pullrequestreview-6104246613) |
-| Ramón · este documento | Apoyo para organizar las evidencias, comparar el uso de las herramientas con ADA-08 y redactar el documento. | En la revisión del PR #15 comprobamos que el documento incluía los apartados y las evidencias del issue #14. A partir de los comentarios, ajustamos la redacción, aclaramos el uso de PhpStorm y corregimos el número de pasos de ADA-08. [PR #15](https://github.com/SaidGonzalez19/SGTU/pull/15) |
+| Ramón · este documento | Apoyo para organizar las evidencias, comparar el uso de las herramientas con ADA-08 y redactar el documento. | En la revisión del PR #15 se comprobó que el documento incluía los apartados y las evidencias del issue #14. A partir de los comentarios, se ajustó la redacción, se aclaró el uso de PhpStorm y se corrigió el número de pasos de ADA-08. [PR #15](https://github.com/SaidGonzalez19/SGTU/pull/15) |
 
 ## Referencias
 

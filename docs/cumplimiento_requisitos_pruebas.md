@@ -1,73 +1,12 @@
-# Pruebas del Sistema de Gestión de Turnos Universitarios
+# Cumplimiento de requisitos y pruebas del SGTU
 
-## Alcance y referencia
+Este documento relaciona los requisitos del sistema con el código y las pruebas utilizadas para verificarlos. Se presentan las matrices de cumplimiento y los casos de la [ERS-SGTU-001 v1.0](recursos/ERS_Sistema_Gestion_Turnos_ADA09.pdf), seguidos de la organización de las pruebas, los comandos de ejecución, los resultados y sus evidencias.
 
-Este documento reúne el código de pruebas, la matriz de trazabilidad, las instrucciones de ejecución, los resultados de referencia y las evidencias del entregable **Pruebas** de ADA-09. Se basa en [ERS-SGTU-001 v1.0](recursos/ERS_Sistema_Gestion_Turnos_ADA09.pdf), secciones 4–7 y casos CV-01 a CV-10 de la sección 9. Incluye RF-12 y RN-10, aunque no figuran en la tabla resumida de la sección 10.
-
-## Código y organización
-
-| Paquete | Archivos de prueba y propósito | Casos ejecutados |
-|---|---|---:|
-| [FuncionalidadNegocio](../tests/FuncionalidadNegocio/) | `RegistroYFilaTest`, `VentanillasYAsignacionTest`, `FinalizacionTest`, `CancelacionTest`, `HistorialTest`, `PersistenciaSQLiteTest`, `RetroalimentacionTest` | 47 |
-| [NoFuncionales](../tests/NoFuncionales/) | `ValidacionEntradasTest`, `IntegridadAnteRechazosTest`, `RecuperacionTrasReinicioTest`, `DesempenoTest` | 34 |
-| [Integracion](../tests/Integracion/) | `TableroTest`, `FlujoHttpTest`, `EntornoTest` | 12 |
-| [Soporte](../tests/Soporte/) | Repositorio en memoria y clases `CasoConTurnos`, `CasoConSQLite`, `CasoConInterfaz` para preparar y limpiar las pruebas | Sin casos propios |
-| **Total** | **14 archivos `Test.php`** | **93** |
-
-Los proveedores de datos ejecutan varias variantes de un mismo método; por eso el número de casos supera al de métodos. Las carpetas indican el propósito principal. Una prueba puede comprobar varios requisitos.
-
-Las pruebas de dominio y servicios usan el repositorio en memoria para comprobar reglas sin almacenamiento real. Las de persistencia usan archivos SQLite temporales independientes de `datos/sgtu.sqlite` y `/datos/sgtu.sqlite`. `tearDown()` elimina esos archivos. Las pruebas HTTP crean una entrada web temporal, sesiones aisladas y un servidor PHP en un puerto local disponible; lo detienen y eliminan sus archivos al finalizar. No usan el puerto 8080 de la aplicación ni los turnos del operador.
-
-## Preparación y ejecución
-
-Desde la raíz del repositorio, con Docker Desktop iniciado:
-
-```sh
-docker compose up -d --build
-docker compose exec app composer install
-```
-
-Una vez preparado, ejecutar toda la suite:
-
-```sh
-docker compose exec app composer test
-```
-
-Resultado final esperado en esta versión:
-
-```text
-OK (93 tests, 612 assertions)
-```
-
-También aparecen cuatro líneas `[RNF-P01]` con las duraciones de rendimiento. Los tiempos totales y el consumo de memoria varían. El resultado debe ser `OK`, sin errores, fallos ni advertencias de PHPUnit. En pruebas de rechazo o corrupción de SQLite, el error de la operación es el resultado esperado: el test pasa cuando comprueba su tratamiento y la conservación de los datos.
-
-Para ver los escenarios ejecutados, añadir `--testdox`. Para seleccionar un requisito o caso, usar su grupo:
-
-```sh
-docker compose exec app composer test -- --group RF-04 --testdox
-docker compose exec app composer test -- --group RN-10 --testdox
-docker compose exec app composer test -- --group CV-09 --testdox
-docker compose exec app composer test -- --group RNF-P01
-```
-
-Para ejecutar un archivo o varios nombres de clase:
-
-```sh
-docker compose exec app composer test -- --filter RegistroYFilaTest --testdox
-docker compose exec app composer test -- --filter 'FinalizacionTest|CancelacionTest' --testdox
-```
-
-Las comillas mantienen el carácter `|` dentro del filtro. También se puede filtrar por el nombre exacto de un método de las matrices. Para listar los grupos disponibles:
-
-```sh
-docker compose exec app composer test -- --list-groups
-```
-
-Sin Docker, después de instalar PHP 8.4, PDO SQLite y Composer, ejecutar `composer install` y los mismos comandos quitando `docker compose exec app`. Las pruebas HTTP requieren funciones de creación de procesos y conexiones locales. Ver [README](../README.md) para el arranque de la aplicación.
+Se incluyen RF-01 a RF-12, RN-01 a RN-10 y los requisitos no funcionales de la ERS. RF-12 y RN-10 se incorporan a la matriz aunque no aparecen en la tabla resumida de la sección 10 del documento original.
 
 ## Matriz de funcionalidades y reglas de negocio
 
-Todas las filas siguientes tienen **verificación automatizada satisfactoria en la ejecución de referencia**. La columna de prueba enlaza un método representativo. `--group <ID>` ejecuta todas las pruebas etiquetadas con ese requisito, incluidas las complementarias en otros archivos.
+Los requisitos funcionales y las reglas de negocio se comprobaron mediante PHPUnit. La tabla enlaza un método representativo de cada requisito y las capturas correspondientes. El grupo `--group <ID>` permite ejecutar todas sus comprobaciones, incluidas las que se encuentran en otros archivos.
 
 | Requisito / grupo | Comportamiento comprobado | Componente | Archivo y método representativo | Capturas |
 |---|---|---|---|---|
@@ -98,7 +37,7 @@ RF-12 se comprueba también mediante las confirmaciones de registro, asignación
 
 ## Matriz de requisitos no funcionales
 
-La matriz distingue las comprobaciones automatizadas de los aspectos que no evalúa PHPUnit. El alcance parcial de una prueba no se presenta como verificación completa del requisito.
+Para los requisitos no funcionales se indica qué se verificó con la suite y qué corresponde a revisión del código o uso de la interfaz. La columna de alcance describe lo que comprueba cada evidencia.
 
 | Requisito | Verificación y código / grupo | Alcance de la evidencia | Evidencia |
 |---|---|---|---|
@@ -119,7 +58,7 @@ La matriz distingue las comprobaciones automatizadas de los aspectos que no eval
 | RNF-R02 | `IntegridadAnteRechazosTest`, rechazos de ventanillas y persistencia; grupo `RNF-R02` | Datos, fila y ocupación inalterados ante operaciones inválidas | E03–E05, E07–E08 |
 | RNF-P01 | Cuatro métodos de `DesempenoTest`; grupo `RNF-P01` | Servicios con SQLite temporal; cada operación ≤ 2 s; excluye HTTP y renderizado | E09 |
 
-### Datos persistidos: comprobaciones complementarias
+### Requisitos de datos
 
 | Requisito | Prueba / alcance | Evidencia |
 |---|---|---|
@@ -127,11 +66,11 @@ La matriz distingue las comprobaciones automatizadas de los aspectos que no eval
 | RD-02 | Grupos `RD-02` y `CV-09`: fallo controlado de escritura, rollback de cambios parciales y ausencia de éxito | E05, E07, E08 |
 | RD-03 | Grupo `RD-03`: estados/fechas/IDs/ventanillas inválidos, archivo corrupto o vacío existente; rechazo sin sobrescritura | E05, E08 |
 
-## Casos de referencia y tipos de entrada
+## Casos de verificación
 
-Los escenarios se basan en CV-01–CV-10. Algunos usan más turnos o combinan varios estados para reforzar el mismo resultado esperado.
+Se tomaron los casos CV-01 a CV-10 de la ERS como referencia para comprobar FIFO, asignaciones, estados, cancelación y persistencia. En algunos escenarios se utilizaron más turnos o se combinaron varios estados para comprobar el mismo comportamiento.
 
-| Caso | Tipo | Preparación y acción | Resultado que debe comprobar el test | Ubicación principal / captura |
+| Caso | Tipo | Preparación y acción | Resultado esperado | Ubicación principal / captura |
 |---|---|---|---|---|
 | CV-01 | Normal / FIFO | Tres turnos; asignar desde V02 y V01 | Reciben T01 y T02; T03 sigue pendiente | `VentanillasYAsignacionTest`; E03 |
 | CV-02 | Inválido | Asignar desde V02 ocupada | Rechazo con motivo; turno y fila conservados | `VentanillasYAsignacionTest`, `RetroalimentacionTest`; E03, E07 |
@@ -144,11 +83,72 @@ Los escenarios se basan en CV-01–CV-10. Algunos usan más turnos o combinan va
 | CV-09 | Fallo controlado | Trigger SQLite interrumpe guardado e intenta cambio parcial | Sin confirmación de éxito ni relaciones parcialmente guardadas | `PersistenciaSQLiteTest`, `FlujoHttpTest`; E05, E08 |
 | CV-10 | Normal / historial | Mantener Atendido y Cancelado entre los cuatro estados | Ambos siguen consultables con sus datos | `HistorialTest`, `TableroTest`, `FlujoHttpTest`; E04, E08 |
 
-También se comprueban: fila vacía; empate de fecha/hora; salto T99 → T100 sin orden alfabético; ID inválido/inexistente; estados terminales; tipos de entrada incorrectos; datos persistidos incoherentes; y 200 turnos para rendimiento. Para localizar cada escenario por nombre, ejecutar los filtros con `--testdox` o seleccionar su grupo `CV-xx`.
+También se comprobaron la fila vacía, registros con la misma fecha y hora, el salto de T99 a T100, identificadores y tipos de entrada inválidos, estados terminales y datos persistidos incoherentes. Para las pruebas de rendimiento se utilizaron hasta 200 turnos. Los nombres de los escenarios se muestran con `--testdox` y los casos de la ERS se pueden seleccionar con su grupo `CV-xx`.
 
-## Resultados de referencia
+## Organización de las pruebas
 
-Resultados verificados antes de este cambio de documentación, sobre el código de la rama que culmina en `11a6bea`:
+| Paquete | Archivos de prueba y propósito | Casos ejecutados |
+|---|---|---:|
+| [FuncionalidadNegocio](../tests/FuncionalidadNegocio/) | `RegistroYFilaTest`, `VentanillasYAsignacionTest`, `FinalizacionTest`, `CancelacionTest`, `HistorialTest`, `PersistenciaSQLiteTest`, `RetroalimentacionTest` | 47 |
+| [NoFuncionales](../tests/NoFuncionales/) | `ValidacionEntradasTest`, `IntegridadAnteRechazosTest`, `RecuperacionTrasReinicioTest`, `DesempenoTest` | 34 |
+| [Integracion](../tests/Integracion/) | `TableroTest`, `FlujoHttpTest`, `EntornoTest` | 12 |
+| [Soporte](../tests/Soporte/) | Repositorio en memoria y clases `CasoConTurnos`, `CasoConSQLite`, `CasoConInterfaz` para preparar y limpiar las pruebas | Sin casos propios |
+| **Total** | **14 archivos `Test.php`** | **93** |
+
+Los proveedores de datos ejecutan varias variantes de un mismo método; por eso el número de casos supera al de métodos. Las carpetas indican el propósito principal. Una prueba puede comprobar varios requisitos.
+
+En las pruebas de dominio y servicios se utiliza el repositorio en memoria para comprobar las reglas de forma aislada. Las de persistencia usan archivos SQLite temporales independientes de `datos/sgtu.sqlite` y `/datos/sgtu.sqlite`. `tearDown()` elimina esos archivos. Las pruebas HTTP crean una entrada web temporal, sesiones aisladas y un servidor PHP en un puerto local disponible; lo detienen y eliminan sus archivos al finalizar. No usan el puerto 8080 de la aplicación ni los turnos del operador.
+
+## Ejecución de las pruebas
+
+Con Docker Desktop iniciado, el entorno se prepara desde la raíz del repositorio:
+
+```sh
+docker compose up -d --build
+docker compose exec app composer install
+```
+
+Para ejecutar todas las pruebas:
+
+```sh
+docker compose exec app composer test
+```
+
+El resultado esperado es:
+
+```text
+OK (93 tests, 612 assertions)
+```
+
+La salida incluye cuatro líneas `[RNF-P01]` con los tiempos de rendimiento. Los tiempos totales y el consumo de memoria varían según el equipo. En las pruebas de rechazo o corrupción de SQLite, la prueba pasa cuando verifica que se informa el error y se conservan los datos.
+
+Para ver los escenarios ejecutados, añadir `--testdox`. Para seleccionar un requisito o caso, usar su grupo:
+
+```sh
+docker compose exec app composer test -- --group RF-04 --testdox
+docker compose exec app composer test -- --group RN-10 --testdox
+docker compose exec app composer test -- --group CV-09 --testdox
+docker compose exec app composer test -- --group RNF-P01
+```
+
+Para ejecutar un archivo o varios nombres de clase:
+
+```sh
+docker compose exec app composer test -- --filter RegistroYFilaTest --testdox
+docker compose exec app composer test -- --filter 'FinalizacionTest|CancelacionTest' --testdox
+```
+
+Las comillas mantienen el carácter `|` dentro del filtro. También se puede filtrar por el nombre exacto de un método de las matrices. Para listar los grupos disponibles:
+
+```sh
+docker compose exec app composer test -- --list-groups
+```
+
+Sin Docker, después de instalar PHP 8.4, PDO SQLite y Composer, ejecutar `composer install` y los mismos comandos quitando `docker compose exec app`. Las pruebas HTTP requieren funciones de creación de procesos y conexiones locales. Ver [README](../README.md) para el arranque de la aplicación.
+
+## Resultados
+
+La suite completa terminó con **93 pruebas y 612 aserciones correctas**. Durante la reorganización se conservaron los escenarios existentes y se añadieron comprobaciones de requisitos y rendimiento:
 
 | Etapa | Resultado |
 |---|---|
@@ -158,15 +158,15 @@ Resultados verificados antes de este cambio de documentación, sobre el código 
 | Cuatro pruebas de rendimiento | 93 pruebas, 612 aserciones en la suite completa |
 | Solo grupo RNF-P01 | 4 pruebas, 37 aserciones |
 
-Entorno de la ejecución previa: Apple M5, 10 núcleos y 16 GiB RAM; macOS 26.6.2; contenedor Linux aarch64 con PHP 8.4.28, SQLite 3.40.1 y PHPUnit 12.5.45. Docker Engine 29.9.2, con 10 CPU y aproximadamente 7.75 GiB asignados a su VM.
+Equipo utilizado para la medición de referencia: Apple M5, 10 núcleos y 16 GiB RAM; macOS 26.6.2; contenedor Linux aarch64 con PHP 8.4.28, SQLite 3.40.1 y PHPUnit 12.5.45. Docker Engine 29.9.2, con 10 CPU y aproximadamente 7.75 GiB asignados a su VM.
 
-Medición aislada previa de RNF-P01: registro del turno 200 **0.001190 s**, consulta de fila **0.000252 s**, asignación **0.001439 s** y finalización **0.001047 s**. Son observaciones de una ejecución; el límite de aceptación es de 2 segundos por operación.
+En la ejecución de referencia de RNF-P01 se obtuvieron los siguientes tiempos: registro del turno 200 **0.001190 s**, consulta de fila **0.000252 s**, asignación **0.001439 s** y finalización **0.001047 s**. Los cuatro tiempos cumplen el límite de 2 segundos por operación. Cada ejecución muestra sus propias duraciones.
 
-En registro se preparan 199 turnos y se mide guardar el número 200. Las otras operaciones parten de 200 turnos; la asignación necesaria para preparar la finalización queda fuera de su intervalo. Se utiliza `hrtime(true)`, con lectura/escritura real de SQLite incluida; arranque, preparación y aserciones quedan fuera del tiempo. Después se verifica el resultado y, cuando corresponde, se reabre SQLite para comprobar lo persistido. No constituye una medición del tiempo completo percibido en el navegador.
+En registro se preparan 199 turnos y se mide guardar el número 200. Las otras operaciones parten de 200 turnos; la asignación necesaria para preparar la finalización queda fuera de su intervalo. Se utiliza `hrtime(true)`, con lectura/escritura real de SQLite incluida; arranque, preparación y aserciones quedan fuera del tiempo. Después se verifica el resultado y, cuando corresponde, se reabre SQLite para comprobar lo persistido. La medición corresponde a los servicios y al acceso a SQLite; no incluye HTTP ni renderizado.
 
 ## Evidencias de ejecución
 
-Las evidencias E01–E09 relacionan los comandos de ejecución con los resultados esperados de los casos normales, inválidos y límite. Los rechazos de negocio y los fallos de escritura controlados se consideran correctos cuando las aserciones comprueban el mensaje, el estado y la conservación de los datos.
+Las siguientes capturas muestran la ejecución de la suite y de los escenarios normales, inválidos y límite. Cada evidencia incluye el comando para repetirla y el resultado esperado.
 
 ### E01 · Suite completa
 
@@ -257,7 +257,3 @@ docker compose exec app composer test -- --group RNF-P01
 **Resultado esperado:** `OK (4 tests, 37 assertions)`; cuatro duraciones `[RNF-P01]`, cada una ≤ 2 s.
 
 ![E09: Rendimiento con 200 turnos](evidencias/pruebas/09-rendimiento-200.png)
-
-## Alcance de la verificación
-
-La suite comprueba los comportamientos descritos en las matrices y sus escenarios de entrada. Las pruebas HTTP y HTML no ejecutan JavaScript ni evalúan la experiencia de uso visual. Las mediciones de rendimiento corresponden a servicios con acceso a SQLite. Los resultados no constituyen una certificación de los aspectos que requieren inspección o uso humano.

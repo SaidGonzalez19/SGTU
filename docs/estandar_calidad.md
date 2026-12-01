@@ -1,5 +1,7 @@
 # Estándar PHP y revisión de calidad del SGTU
 
+Este documento presenta el estándar de codificación adoptado por el equipo y su aplicación en el SGTU. Se describen los resultados de la revisión final de calidad y las oportunidades de refactorización identificadas en el código, con su justificación y sin implementarlas.
+
 ## Estándar adoptado
 
 El equipo adoptó **PSR-12** para el código PHP y sus pruebas, conforme a [Estándar PHP del equipo](recursos/Estandar_PHP.pdf) y al requisito RNF-M02 de la [ERS](recursos/ERS_Sistema_Gestion_Turnos_ADA09.pdf). Su aplicación se observa en estos ejemplos:
