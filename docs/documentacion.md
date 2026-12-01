@@ -17,7 +17,6 @@ El Sistema de Gestión de Turnos Universitarios permite a un operador local regi
 | `src/Infraestructura/` | `servicios.php` construye los servicios; `RepositorioTurnosSQLite.php` lee y escribe los turnos; `esquema.sql` define la base. |
 | `tests/` | Pruebas de negocio, integración y requisitos no funcionales. |
 | `docs/` | Documentación general, cumplimiento de requisitos y pruebas, estándar y calidad, y proceso y contribuciones. |
-| `docs/issues/` | Registros de implementación y verificación de los issues 3, 4 y 6. |
 | `docs/recursos/` | PDF de la ERS, las actividades ADA-08/ADA-09 y el estándar PHP. |
 | `docs/evidencias/` | Capturas de pruebas y del proceso de colaboración. |
 
